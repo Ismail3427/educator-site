@@ -29,3 +29,16 @@ class Flashcard(models.Model):
     front = models.CharField()
     back = models.CharField()
     deck = models.ForeignKey(to=Deck, on_delete=models.CASCADE)
+
+
+class Quiz(models.Model):
+    id = models.UUIDField
+    user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
+    topic = models.CharField()
+    conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+
+
+class Question(models.Model):
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    question = models.CharField()
+    quiz = models.ForeignKey(to=Quiz, on_delete=models.CASCADE)

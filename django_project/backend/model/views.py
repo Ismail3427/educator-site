@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import serializers, status
 
-from .models import Deck, Flashcard, Conversation, Message
+from .models import Deck, Flashcard, Conversation, Message, Quiz, Question
 from user.models import User
 
 client = OpenAI()
@@ -29,7 +29,22 @@ class CreateFlashcards(BaseModel):
     cards: list[FlashcardSchema]
 
 
-TOOLS = [openai.pydantic_function_tool(CreateFlashcards)]
+class QuestionSchema(BaseModel):
+    question: str = Field(description="The question that is being asked")
+    correct: bool = Field(description="Whether this question is correct or not")
+
+
+class CreateQuiz(BaseModel):
+    """Call this tool ONLY when the user asks to generate, create, ask, or make a quiz or mini quiz"""
+
+    topic: str = Field("The subject of the quiz or what it is asking")
+    questions: list[QuestionSchema]
+
+
+TOOLS = [
+    openai.pydantic_function_tool(CreateFlashcards),
+    openai.pydantic_function_tool(CreateQuiz),
+]
 
 
 class CreateConversationSerializer(serializers.Serializer):
@@ -96,6 +111,31 @@ def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Res
 
 
 @transaction.atomic
+def save_quiz_to_db(
+    user: User, conversation: Conversation, quiz_data: CreateQuiz
+) -> dict:
+    quiz = Quiz.objects.create(
+        user=User, conversation=Conversation, name=quiz_data.topic
+    )
+
+    questions = [
+        Question(quiz=quiz, question=q.question, correct=q.correct)
+        for q in quiz_data.questions
+    ]
+
+    created_questions = Quiz.objects.bulk_create(questions)
+
+    return {
+        "quiz_id": quiz.id,
+        "topic": quiz.topic,
+        "questions": [
+            {"id": q.id, "question": q.question, "correct": q.correct}
+            for q in created_questions
+        ],
+    }
+
+
+@transaction.atomic
 def save_flashcards_to_db(
     user: User, conversation: Conversation, deck_data: CreateFlashcards
 ) -> dict:
@@ -146,6 +186,7 @@ def start_conversation_with_model(request):
                 "content": (
                     "You are a helpful study tutor. Answer normal questions using clear Markdown. "
                     "Only call CreateFlashcards when the user asks for flashcards."
+                    "Only call CreateQuiz when the user asks for a quiz."
                 ),
             },
             {"role": "user", "content": serializer.validated_data["message"]},
@@ -161,12 +202,15 @@ def start_conversation_with_model(request):
     )
 
     saved_deck = None
+    saved_quiz = None
 
     for item in response.output:
         if item.type == "function_call" and item.name == "CreateFlashcards":
             saved_deck = save_flashcards_to_db(
                 user, conversation, item.parsed_arguments
             )
+        if item.type == "function_call" and item.name == "CreateQuiz":
+            saved_quiz = save_quiz_to_db(user, conversation, item.parsed_arguments)
 
     reply_text = response.output_text
 
@@ -174,6 +218,9 @@ def start_conversation_with_model(request):
         reply_text = (
             f"I created {len(saved_deck['cards'])} flashcards on {saved_deck['topic']}!"
         )
+
+    if not reply_text and saved_quiz:
+        reply_text = f"I created a quiz with {len(saved_quiz['questions'])} questions on {saved_quiz['topic']}!"
 
     Message.objects.create(
         role="assistant",
@@ -185,6 +232,7 @@ def start_conversation_with_model(request):
         {
             "reply": reply_text,
             "deck": saved_deck,
+            "quiz": saved_quiz,
             "conversationId": str(conversation.id),
         }
     )
@@ -241,6 +289,7 @@ def continue_conversation(request):
                 "content": (
                     "You are a helpful study tutor. Answer normal questions using clear Markdown. "
                     "Only call CreateFlashcards when the user asks for flashcards."
+                    "Only call CreateQuiz when the user asks for a quiz."
                 ),
             }
         ]
@@ -250,17 +299,23 @@ def continue_conversation(request):
     reply_text = response.output_text
 
     saved_deck = None
+    saved_quiz = None
 
     for item in response.output:
         if item.type == "function_call" and item.name == "CreateFlashcards":
             saved_deck = save_flashcards_to_db(
                 user, conversation, item.parsed_arguments
             )
+        if item.type == "function_call" and item.name == "CreateQuiz":
+            saved_quiz = save_quiz_to_db(user, conversation, item.parsed_arguments)
 
     if not reply_text and saved_deck:
         reply_text = (
             f"I created {len(saved_deck['cards'])} flashcards on {saved_deck['topic']}!"
         )
+
+    if not reply_text and saved_quiz:
+        reply_text = f"I created a quiz with {len(saved_quiz['questions'])} questions on {saved_quiz['topic']}!"
 
     Message.objects.create(
         role="assistant",
@@ -268,7 +323,7 @@ def continue_conversation(request):
         conversation=conversation,
     )
 
-    return Response({"reply": reply_text, "deck": saved_deck})
+    return Response({"reply": reply_text, "deck": saved_deck, "quiz": saved_quiz})
 
 
 @api_view(["POST"])

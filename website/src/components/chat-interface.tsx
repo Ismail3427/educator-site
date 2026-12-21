@@ -14,10 +14,7 @@ import type { FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { sendChatMessage } from "../app/actions";
-import type {
-  ConversationMessage,
-  FlashcardDeck,
-} from "../lib/chat-types";
+import type { ConversationMessage, FlashcardDeck } from "../lib/chat-types";
 import { authClient } from "../lib/auth-client";
 import FlashcardDeckView from "./flashcard-deck-view";
 
@@ -221,17 +218,14 @@ export default function ChatInterface({
       subscribeToMessages(conversationId, onStoreChange),
     [conversationId],
   );
-  const getSnapshot = useCallback(
-    () => {
-      const cachedMessages = getStoredMessages(conversationId);
-      if (hasLocalUpdates.current && cachedMessages.length > 0) {
-        return cachedMessages;
-      }
+  const getSnapshot = useCallback(() => {
+    const cachedMessages = getStoredMessages(conversationId);
+    if (hasLocalUpdates.current && cachedMessages.length > 0) {
+      return cachedMessages;
+    }
 
-      return conversationId ? hydratedMessages : cachedMessages;
-    },
-    [conversationId, hydratedMessages],
-  );
+    return conversationId ? hydratedMessages : cachedMessages;
+  }, [conversationId, hydratedMessages]);
   const messages = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -318,6 +312,10 @@ export default function ChatInterface({
                   {chatMessage.deck ? (
                     <FlashcardDeckView deck={chatMessage.deck} />
                   ) : null}
+                  {chatMessage.quiz ? (
+                    <></> // add quiz ui component here
+                  ) : 
+                  null}
                 </>
               ) : (
                 chatMessage.content
@@ -372,12 +370,7 @@ export default function ChatInterface({
           </span>
           <button
             className="send-button"
-            disabled={
-              !session ||
-              isPending ||
-              isSending ||
-              !message.trim()
-            }
+            disabled={!session || isPending || isSending || !message.trim()}
             type="submit"
             aria-label="Send message"
           >
