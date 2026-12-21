@@ -5,6 +5,7 @@ from user import models as user_models
 
 class Conversation(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    name = models.CharField(default="New Conversation")
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
 
 

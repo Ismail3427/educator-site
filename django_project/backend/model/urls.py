@@ -4,4 +4,6 @@ from . import views
 urlpatterns = [
     path("create/", views.start_conversation_with_model),
     path("continue/", views.continue_conversation),
+    path("conversation/get/", views.get_conversations_user),
+    path("conversation/rename/", views.rename_conversation),
 ]

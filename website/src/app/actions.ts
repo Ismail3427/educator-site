@@ -2,7 +2,10 @@
 
 import { headers } from "next/headers";
 import { SignJWT } from "jose";
-import type { FlashcardDeck } from "../lib/chat-types";
+import type {
+  ConversationSummary,
+  FlashcardDeck,
+} from "../lib/chat-types";
 import { auth } from "../lib/auth";
 
 type ActionResult = {
@@ -10,8 +13,23 @@ type ActionResult = {
   error?: string;
   reply?: string;
   conversationId?: string;
+  name?: string;
   deck?: FlashcardDeck | null;
+  conversations?: ConversationSummary[];
 };
+
+function isConversationSummary(value: unknown): value is ConversationSummary {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "preview" in value &&
+    typeof value.preview === "string"
+  );
+}
 
 async function createUserJwt(
   extraClaims: Record<string, string> = {},
@@ -85,7 +103,9 @@ async function postToDjango(
     detail?: string;
     reply?: string;
     conversationId?: string;
+    name?: string;
     deck?: FlashcardDeck | null;
+    conversations?: unknown;
   };
   if (!response.ok) {
     return {
@@ -170,6 +190,99 @@ export async function sendChatMessage(
     return {
       ok: false,
       error: "The Django chat service is unavailable. Please retry.",
+    };
+  }
+}
+
+export async function getConversations(): Promise<ActionResult> {
+  const jwt = await createUserJwt();
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = await postToDjango(
+      "/model/conversation/get/",
+      jwt.token,
+    );
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+
+    const conversations = result.conversations;
+    if (
+      !Array.isArray(conversations) ||
+      !conversations.every(isConversationSummary)
+    ) {
+      return {
+        ok: false,
+        error: "Django returned an invalid conversations response.",
+      };
+    }
+
+    return { ok: true, conversations };
+  } catch (error) {
+    console.error("Django conversations request failed:", error);
+    return {
+      ok: false,
+      error: "The Django conversations service is unavailable. Please retry.",
+    };
+  }
+}
+
+export async function renameConversation(
+  conversationId: string,
+  name: string,
+): Promise<ActionResult> {
+  if (typeof conversationId !== "string" || typeof name !== "string") {
+    return {
+      ok: false,
+      error: "A conversation ID and name are required.",
+    };
+  }
+
+  const trimmedName = name.trim();
+  if (!conversationId.trim() || !trimmedName || trimmedName.length > 120) {
+    return {
+      ok: false,
+      error: "Enter a conversation name between 1 and 120 characters.",
+    };
+  }
+
+  const jwt = await createUserJwt({ conversationId });
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = await postToDjango(
+      "/model/conversation/rename/",
+      jwt.token,
+      { name: trimmedName },
+    );
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+    if (
+      result.conversationId !== conversationId ||
+      typeof result.name !== "string"
+    ) {
+      return {
+        ok: false,
+        error: "Django returned an invalid conversation name response.",
+      };
+    }
+
+    return {
+      ok: true,
+      conversationId: result.conversationId,
+      name: result.name,
+    };
+  } catch (error) {
+    console.error("Django conversation rename failed:", error);
+    return {
+      ok: false,
+      error: "The Django conversations service is unavailable. Please retry.",
     };
   }
 }

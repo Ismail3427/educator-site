@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -207,6 +213,20 @@ function SendIcon() {
   );
 }
 
+function LearningMark() {
+  return (
+    <div className="chat-empty-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path
+          d="M24 5.5 28.8 19.2 42.5 24l-13.7 4.8L24 42.5l-4.8-13.7L5.5 24l13.7-4.8L24 5.5Z"
+          fill="currentColor"
+        />
+        <circle cx="39" cy="9" r="3" fill="currentColor" />
+      </svg>
+    </div>
+  );
+}
+
 export default function ChatInterface({
   conversationId: initialConversationId,
 }: ChatInterfaceProps) {
@@ -217,6 +237,7 @@ export default function ChatInterface({
   const [errorMessage, setErrorMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [pendingMessage, setPendingMessage] = useState("");
+  const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const subscribe = useCallback(
     (onStoreChange: () => void) =>
       subscribeToMessages(conversationId, onStoreChange),
@@ -231,6 +252,16 @@ export default function ChatInterface({
     getSnapshot,
     () => EMPTY_MESSAGES,
   );
+
+  useEffect(() => {
+    const textarea = messageInputRef.current;
+    if (!textarea) {
+      return;
+    }
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 180)}px`;
+  }, [message]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -282,6 +313,12 @@ export default function ChatInterface({
   }
   return (
     <section className="chat-conversation" aria-label="Chat with Educator">
+      {messages.length === 0 && !pendingMessage ? (
+        <div className="chat-empty-state">
+          <LearningMark />
+          <h1>Message Educator</h1>
+        </div>
+      ) : null}
       {messages.length > 0 ? (
         <div className="chat-thread" role="log" aria-live="polite">
           {messages.map((chatMessage, index) => (
@@ -317,17 +354,23 @@ export default function ChatInterface({
         <label className="visually-hidden" htmlFor="chat-message">
           Message Educator
         </label>
-        <textarea
-          disabled={!session || isPending || isSending}
-          id="chat-message"
-          name="message"
-          onChange={(event) => setMessage(event.target.value)}
-          placeholder={
-            session ? "Message Educator..." : "Sign in to message Educator..."
-          }
-          rows={1}
-          value={message}
-        />
+        <div className="message-input-row">
+          <div className="composer-mark" aria-hidden="true">
+            <LearningMark />
+          </div>
+          <textarea
+            disabled={!session || isPending || isSending}
+            id="chat-message"
+            name="message"
+            ref={messageInputRef}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder={
+              session ? "Message Educator..." : "Sign in to message Educator..."
+            }
+            rows={1}
+            value={message}
+          />
+        </div>
         <div className="composer-footer">
           <span className="composer-hint">
             {isPending ? (

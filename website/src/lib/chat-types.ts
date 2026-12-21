@@ -9,3 +9,9 @@ export type FlashcardDeck = {
   topic: string;
   cards: Flashcard[];
 };
+
+export type ConversationSummary = {
+  id: string;
+  name: string;
+  preview: string;
+};

@@ -47,7 +47,14 @@ export default function SiteHeader() {
       </Link>
       {!isPending && session ? (
         <div className="account-actions">
-          <span className="account-name">{session.user.name || session.user.email}</span>
+          <div className="account-chip">
+            <span className="account-avatar" aria-hidden="true">
+              {(session.user.name || session.user.email).charAt(0).toUpperCase()}
+            </span>
+            <span className="account-name">
+              {session.user.name || session.user.email}
+            </span>
+          </div>
           <button className="sign-in sign-out" onClick={handleSignOut} type="button">
             Log out
           </button>

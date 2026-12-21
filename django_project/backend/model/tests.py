@@ -140,3 +140,123 @@ class ConversationViewTests(TestCase):
         self.assertFalse(
             Message.objects.filter(conversation=self.conversation).exists()
         )
+
+    def test_get_conversations_requires_jwt_user_id(self):
+        self.client.credentials()
+        response = self.client.post("/model/conversation/get/")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_conversations_returns_only_conversations_for_jwt_user(self):
+        second_conversation = Conversation.objects.create(
+            user=self.user,
+            name="Second conversation",
+        )
+        other_user = User.objects.create(
+            userId="other-user",
+            email="other@example.com",
+        )
+        Conversation.objects.create(user=other_user, name="Private conversation")
+        Message.objects.create(
+            role="user",
+            content="First question",
+            conversation=self.conversation,
+        )
+        Message.objects.create(
+            role="user",
+            content="Second question",
+            conversation=second_conversation,
+        )
+        self.set_token(self.user.userId)
+
+        response = self.client.post("/model/conversation/get/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertCountEqual(
+            response.json()["conversations"],
+            [
+                {
+                    "id": str(self.conversation.id),
+                    "name": self.conversation.name,
+                    "preview": "First question",
+                },
+                {
+                    "id": str(second_conversation.id),
+                    "name": "Second conversation",
+                    "preview": "Second question",
+                },
+            ],
+        )
+
+    def test_get_conversations_returns_not_found_for_unknown_jwt_user(self):
+        self.set_token("missing-user")
+        response = self.client.post("/model/conversation/get/")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_rename_conversation_requires_both_jwt_ids(self):
+        self.set_token(self.user.userId)
+        response = self.client.post(
+            "/model/conversation/rename/",
+            {"name": "Biology"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.conversation.refresh_from_db()
+        self.assertEqual(self.conversation.name, "New Conversation")
+
+    def test_rename_conversation_uses_jwt_ids_and_trims_name(self):
+        self.set_token(self.user.userId, self.conversation.id)
+        response = self.client.post(
+            "/model/conversation/rename/",
+            {
+                "name": "  Biology review  ",
+                "userId": "untrusted-user",
+                "conversationId": "not-a-uuid",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "conversationId": str(self.conversation.id),
+                "name": "Biology review",
+            },
+        )
+        self.conversation.refresh_from_db()
+        self.assertEqual(self.conversation.name, "Biology review")
+
+    def test_rename_conversation_rejects_conversation_owned_by_another_user(self):
+        other_user = User.objects.create(
+            userId="other-user",
+            email="other@example.com",
+        )
+        other_conversation = Conversation.objects.create(
+            user=other_user,
+            name="Other user's conversation",
+        )
+        self.set_token(self.user.userId, other_conversation.id)
+        response = self.client.post(
+            "/model/conversation/rename/",
+            {"name": "Hijacked name"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        other_conversation.refresh_from_db()
+        self.assertEqual(other_conversation.name, "Other user's conversation")
+
+    def test_rename_conversation_rejects_blank_and_long_names(self):
+        self.set_token(self.user.userId, self.conversation.id)
+
+        for name in ("   ", "a" * 121):
+            with self.subTest(name_length=len(name)):
+                response = self.client.post(
+                    "/model/conversation/rename/",
+                    {"name": name},
+                    format="json",
+                )
+                self.assertEqual(response.status_code, 400)

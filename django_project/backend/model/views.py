@@ -6,6 +6,7 @@ from openai import OpenAI
 from pydantic import BaseModel, Field
 from django.conf import settings
 from django.db import transaction
+from django.db.models import OuterRef, Subquery
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import serializers, status
@@ -42,6 +43,15 @@ class ContinueConversationSerializer(serializers.Serializer):
     content = serializers.CharField(allow_blank=False, trim_whitespace=True)
 
 
+class RenameConversationSerializer(serializers.Serializer):
+    conversationId = serializers.UUIDField()
+    name = serializers.CharField(
+        max_length=120,
+        allow_blank=False,
+        trim_whitespace=True,
+    )
+
+
 def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Response:
     jwt_secret = settings.JWT_SECRET
     if not jwt_secret or len(jwt_secret.encode("utf-8")) < 32:
@@ -50,9 +60,7 @@ def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Res
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
-    scheme, separator, token = request.headers.get(
-        "Authorization", ""
-    ).partition(" ")
+    scheme, separator, token = request.headers.get("Authorization", "").partition(" ")
     if scheme.lower() != "bearer" or not separator or not token:
         return Response(
             {"message": "A bearer JWT is required."},
@@ -257,3 +265,84 @@ def continue_conversation(request):
     )
 
     return Response({"reply": reply_text, "deck": saved_deck})
+
+
+@api_view(["POST"])
+def get_conversations_user(request):
+    claims = _get_jwt_claims(request, ["userId"])
+    if isinstance(claims, Response):
+        return claims
+
+    user_id = claims.get("userId")
+    try:
+        user = User.objects.get(userId=user_id)
+    except User.DoesNotExist:
+        return Response(
+            {"message": "User not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    latest_user_message = Message.objects.filter(
+        conversation_id=OuterRef("pk"),
+        role="user",
+    ).order_by("-created_at", "-id")
+    conversations = Conversation.objects.filter(user=user).annotate(
+        preview=Subquery(latest_user_message.values("content")[:1])
+    )
+
+    return Response(
+        {
+            "conversations": [
+                {
+                    "id": str(conversation.id),
+                    "name": conversation.name,
+                    "preview": (conversation.preview or "")[:160],
+                }
+                for conversation in conversations
+            ]
+        }
+    )
+
+
+@api_view(["POST"])
+def rename_conversation(request):
+    claims = _get_jwt_claims(request, ["userId", "conversationId"])
+    if isinstance(claims, Response):
+        return claims
+
+    serializer = RenameConversationSerializer(
+        data={
+            "conversationId": claims.get("conversationId"),
+            "name": request.data.get("name"),
+        }
+    )
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        user = User.objects.get(userId=claims.get("userId"))
+    except User.DoesNotExist:
+        return Response(
+            {"message": "User not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    try:
+        conversation = Conversation.objects.get(
+            id=serializer.validated_data["conversationId"],
+            user=user,
+        )
+    except Conversation.DoesNotExist:
+        return Response(
+            {"message": "Conversation not found or does not belong to user"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    conversation.name = serializer.validated_data["name"]
+    conversation.save(update_fields=["name"])
+    return Response(
+        {
+            "conversationId": str(conversation.id),
+            "name": conversation.name,
+        }
+    )
