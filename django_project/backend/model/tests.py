@@ -1,13 +1,20 @@
+from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock, patch
 
-from django.test import TestCase
+import jwt
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
-from .models import Conversation, Message
 from user.models import User
 
+from .models import Conversation, Message
 
-class ContinueConversationTests(TestCase):
+
+JWT_SECRET = "test-jwt-secret-with-at-least-32-bytes"
+
+
+@override_settings(JWT_SECRET=JWT_SECRET)
+class ConversationViewTests(TestCase):
     def setUp(self):
         self.client = APIClient()
         self.user = User.objects.create(
@@ -16,49 +23,116 @@ class ContinueConversationTests(TestCase):
         )
         self.conversation = Conversation.objects.create(user=self.user)
 
+    def set_token(self, user_id, conversation_id=None):
+        now = datetime.now(timezone.utc)
+        claims = {
+            "userId": user_id,
+            "iss": "educator-site",
+            "aud": "django-user-api",
+            "iat": now,
+            "exp": now + timedelta(minutes=2),
+        }
+        if conversation_id is not None:
+            claims["conversationId"] = str(conversation_id)
+        token = jwt.encode(claims, JWT_SECRET, algorithm="HS256")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
+        return f"Bearer {token}"
+
     @patch("model.views.client")
-    def test_continue_conversation_passes_history_to_model(self, mock_client):
+    def test_create_conversation_gets_user_id_from_jwt(self, mock_client):
         mock_response = Mock()
-        mock_response.output_text = "Here is the answer."
+        mock_response.output_text = "Here is an answer."
         mock_response.output = []
         mock_client.responses.parse.return_value = mock_response
+        self.set_token(self.user.userId)
+        response = self.client.post(
+            "/model/create/",
+            {"message": "Start a new chat", "userId": "untrusted-user"},
+            format="json",
+        )
 
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["reply"], "Here is an answer.")
+        conversation = Conversation.objects.get(
+            id=response.json()["conversationId"]
+        )
+        self.assertEqual(conversation.user_id, self.user.id)
+        self.assertEqual(
+            list(
+                Message.objects.filter(conversation=conversation)
+                .order_by("created_at", "id")
+                .values_list("role", "content")
+            ),
+            [
+                ("user", "Start a new chat"),
+                ("assistant", "Here is an answer."),
+            ],
+        )
+
+    def test_create_conversation_requires_jwt_user_id(self):
+        self.client.credentials()
+        response = self.client.post(
+            "/model/create/",
+            {"message": "Start a new chat", "userId": self.user.userId},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Conversation.objects.count(), 1)
+
+    @patch("model.views.client")
+    def test_continue_conversation_uses_jwt_ids_not_body_ids(self, mock_client):
+        mock_response = Mock()
+        mock_response.output_text = "Here is the follow-up."
+        mock_response.output = []
+        mock_client.responses.parse.return_value = mock_response
+        self.set_token(
+            self.user.userId,
+            self.conversation.id,
+        )
         response = self.client.post(
             "/model/continue/",
             {
-                "userId": self.user.userId,
-                "conversationId": str(self.conversation.id),
                 "content": "Continue this",
+                "userId": "untrusted-user",
+                "conversationId": "not-a-uuid",
             },
             format="json",
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["reply"], "Here is the answer.")
-
-        messages = list(
-            Message.objects.filter(conversation=self.conversation).order_by(
-                "created_at", "id"
-            )
+        self.assertEqual(response.json()["reply"], "Here is the follow-up.")
+        self.assertEqual(
+            list(
+                Message.objects.filter(conversation=self.conversation)
+                .order_by("created_at", "id")
+                .values_list("role", "content")
+            ),
+            [("user", "Continue this"), ("assistant", "Here is the follow-up.")],
         )
-        self.assertEqual([message.role for message in messages], ["user", "assistant"])
 
-        input_messages = mock_client.responses.parse.call_args.kwargs["input"]
-        self.assertEqual(input_messages[-1], {"role": "user", "content": "Continue this"})
+    def test_continue_conversation_requires_both_jwt_ids(self):
+        self.set_token(self.user.userId)
+        response = self.client.post(
+            "/model/continue/",
+            {"content": "Continue this"},
+            format="json",
+        )
 
-    def test_continue_conversation_rejects_wrong_user(self):
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(
+            Message.objects.filter(conversation=self.conversation).exists()
+        )
+
+    def test_continue_conversation_rejects_jwt_for_another_user(self):
         other_user = User.objects.create(
             userId="other-user",
             email="other@example.com",
         )
-
+        self.set_token(other_user.userId, self.conversation.id)
         response = self.client.post(
             "/model/continue/",
-            {
-                "userId": other_user.userId,
-                "conversationId": str(self.conversation.id),
-                "content": "Continue this",
-            },
+            {"content": "Continue this"},
             format="json",
         )
 

@@ -12,6 +12,7 @@ dependencies = [
     "djangorestframework>=3.18.3",
     "openai>=3.74.1",
     "psycopg2-binary>=2.9.13",
+    "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
 ]
 

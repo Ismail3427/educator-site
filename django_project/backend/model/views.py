@@ -1,11 +1,14 @@
-from django.shortcuts import render
+from typing import Any
+
+import jwt
 import openai
 from openai import OpenAI
 from pydantic import BaseModel, Field
+from django.conf import settings
 from django.db import transaction
 from rest_framework.response import Response
 from rest_framework.decorators import api_view
-from rest_framework import status
+from rest_framework import serializers, status
 
 from .models import Deck, Flashcard, Conversation, Message
 from user.models import User
@@ -26,6 +29,58 @@ class CreateFlashcards(BaseModel):
 
 
 TOOLS = [openai.pydantic_function_tool(CreateFlashcards)]
+
+
+class CreateConversationSerializer(serializers.Serializer):
+    userId = serializers.CharField(max_length=255)
+    message = serializers.CharField(allow_blank=False, trim_whitespace=True)
+
+
+class ContinueConversationSerializer(serializers.Serializer):
+    userId = serializers.CharField(max_length=255)
+    conversationId = serializers.UUIDField()
+    content = serializers.CharField(allow_blank=False, trim_whitespace=True)
+
+
+def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Response:
+    jwt_secret = settings.JWT_SECRET
+    if not jwt_secret or len(jwt_secret.encode("utf-8")) < 32:
+        return Response(
+            {"message": "JWT_SECRET is not configured or is too short."},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    scheme, separator, token = request.headers.get(
+        "Authorization", ""
+    ).partition(" ")
+    if scheme.lower() != "bearer" or not separator or not token:
+        return Response(
+            {"message": "A bearer JWT is required."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    try:
+        return jwt.decode(
+            token,
+            jwt_secret,
+            algorithms=["HS256"],
+            issuer="educator-site",
+            audience="django-user-api",
+            options={
+                "require": [
+                    "aud",
+                    "exp",
+                    "iat",
+                    "iss",
+                    *required_claims,
+                ]
+            },
+        )
+    except jwt.InvalidTokenError:
+        return Response(
+            {"message": "Invalid or expired bearer JWT."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
 
 @transaction.atomic
@@ -54,14 +109,22 @@ def save_flashcards_to_db(
 
 @api_view(["POST"])
 def start_conversation_with_model(request):
-    data = request.data
-    user_id = data.get("userId")
-    user_message = data.get("message")
+    claims = _get_jwt_claims(request, ["userId"])
+    if isinstance(claims, Response):
+        return claims
 
-    if not user_id or not user_message:
-        return Response({"message": "Failed - Incomplete body"})
+    serializer = CreateConversationSerializer(
+        data={"userId": claims.get("userId"), "message": request.data.get("message")}
+    )
+    serializer.is_valid(raise_exception=True)
 
-    user = User.objects.get(userId=user_id)
+    try:
+        user = User.objects.get(userId=serializer.validated_data["userId"])
+    except User.DoesNotExist:
+        return Response(
+            {"message": "User not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
 
     response = client.responses.parse(
         model="gpt-6-luna",
@@ -69,22 +132,21 @@ def start_conversation_with_model(request):
             {
                 "role": "system",
                 "content": (
-                    "You are a helpful study tutor. Answer normal questions in plain text. "
+                    "You are a helpful study tutor. Answer normal questions using clear Markdown. "
                     "Only call CreateFlashcards when the user asks for flashcards."
                 ),
             },
-            {"role": "user", "content": user_message},
+            {"role": "user", "content": serializer.validated_data["message"]},
         ],
         tools=TOOLS,
     )
 
     conversation = Conversation.objects.create(user=user)
-    conversation.save()
-
-    new_user_message = Message.objects.create(
-        role="user", content=user_message, conversation=conversation
+    Message.objects.create(
+        role="user",
+        content=serializer.validated_data["message"],
+        conversation=conversation,
     )
-    new_user_message.save()
 
     saved_deck = None
 
@@ -101,30 +163,41 @@ def start_conversation_with_model(request):
             f"I created {len(saved_deck['cards'])} flashcards on {saved_deck['topic']}!"
         )
 
-    new_message = Message.objects.create(
-        role="assistant", content=reply_text, conversation=conversation
+    Message.objects.create(
+        role="assistant",
+        content=reply_text,
+        conversation=conversation,
     )
-    new_message.save()
 
-    return Response({"reply": reply_text, "deck": saved_deck})
+    return Response(
+        {
+            "reply": reply_text,
+            "deck": saved_deck,
+            "conversationId": str(conversation.id),
+        }
+    )
 
 
 @api_view(["POST"])
 def continue_conversation(request):
-    data = request.data
-    content = data.get("content")
-    user_id = data.get("userId")
-    conversation_id = data.get("conversationId")
+    claims = _get_jwt_claims(request, ["userId", "conversationId"])
+    if isinstance(claims, Response):
+        return claims
 
-    if not content or not user_id or not conversation_id:
-        return Response(
-            {"message": "Failed - Incomplete body"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+    serializer = ContinueConversationSerializer(
+        data={
+            "userId": claims.get("userId"),
+            "conversationId": claims.get("conversationId"),
+            "content": request.data.get("content"),
+        }
+    )
+    serializer.is_valid(raise_exception=True)
 
     try:
-        user = User.objects.get(userId=user_id)
-        conversation = Conversation.objects.get(id=conversation_id)
+        user = User.objects.get(userId=serializer.validated_data["userId"])
+        conversation = Conversation.objects.get(
+            id=serializer.validated_data["conversationId"]
+        )
     except (User.DoesNotExist, Conversation.DoesNotExist):
         return Response(
             {"message": "Conversation or user not found"},
@@ -137,10 +210,11 @@ def continue_conversation(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    new_message = Message.objects.create(
-        role="user", conversation=conversation, content=content
+    Message.objects.create(
+        role="user",
+        conversation=conversation,
+        content=serializer.validated_data["content"],
     )
-    new_message.save()
     messages = Message.objects.filter(conversation=conversation).order_by(
         "created_at", "id"
     )
@@ -153,7 +227,7 @@ def continue_conversation(request):
             {
                 "role": "system",
                 "content": (
-                    "You are a helpful study tutor. Answer normal questions in plain text. "
+                    "You are a helpful study tutor. Answer normal questions using clear Markdown. "
                     "Only call CreateFlashcards when the user asks for flashcards."
                 ),
             }
@@ -176,11 +250,10 @@ def continue_conversation(request):
             f"I created {len(saved_deck['cards'])} flashcards on {saved_deck['topic']}!"
         )
 
-    new_response = Message.objects.create(
+    Message.objects.create(
         role="assistant",
         content=reply_text,
         conversation=conversation,
     )
-    new_response.save()
 
     return Response({"reply": reply_text, "deck": saved_deck})

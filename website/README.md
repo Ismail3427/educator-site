@@ -20,6 +20,19 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Authentication and Django
+
+Email/password authentication is handled by Better Auth. Configure `DATABASE_URL`
+and `BETTER_AUTH_SECRET` in the website environment. `BETTER_AUTH_URL` can be set
+to the deployed website URL; it defaults to `http://localhost:3000`.
+
+After signup, the website syncs the authenticated Better Auth user to Django
+through a server action. Set `NEXT_PUBLIC_API_URL` to the Django server's base
+URL (for example, `http://127.0.0.1:8000`). Configure the same `JWT_SECRET`
+(at least 32 bytes) in both the website and Django environments. The website
+signs a short-lived HS256 JWT containing the user ID and email; Django verifies
+it with PyJWT.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

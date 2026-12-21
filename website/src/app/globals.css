@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8f8f6;
+  --foreground: #20231f;
+  --muted: #858981;
+  --accent: #506b55;
+  --line: #e8e9e4;
 }
 
 @theme inline {
@@ -12,15 +15,592 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
+  min-height: 100vh;
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+textarea {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 7.1%;
+}
+
+.topbar {
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--foreground);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 29px;
+  height: 29px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.brand-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sign-in {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #dfe2dc;
+  border-radius: 999px;
+  color: #343832;
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.sign-in:hover {
+  border-color: #cbd2c8;
+  background: #f0f2ed;
+}
+
+.account-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-name {
+  max-width: min(36vw, 260px);
+  overflow: hidden;
+  color: #53584f;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-up-link {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sign-up-link:hover {
+  text-decoration: underline;
+}
+
+.account-actions .auth-error {
+  max-width: 220px;
+  margin: 0;
+  font-size: 11px;
+}
+
+.sign-out {
+  background: transparent;
+  cursor: pointer;
+}
+
+.chat {
+  width: min(100%, 760px);
+  margin: auto;
+  padding: 24px 0;
+}
+
+.chat-conversation {
+  width: 100%;
+}
+
+.chat-thread {
+  max-height: 48vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  padding: 4px 2px;
+}
+
+.chat-message {
+  max-width: 82%;
+  margin: 0;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fff;
+  color: #41463f;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  white-space: pre-wrap;
+}
+
+.chat-message.assistant {
+  white-space: normal;
+  max-width: 100%;
+}
+
+.chat-message.assistant > :first-child {
+  margin-top: 0;
+}
+
+.chat-message.assistant > :last-child {
+  margin-bottom: 0;
+}
+
+.chat-message.assistant p,
+.chat-message.assistant ul,
+.chat-message.assistant ol,
+.chat-message.assistant blockquote,
+.chat-message.assistant pre,
+.chat-message.assistant table {
+  margin: 0.75em 0;
+}
+
+.chat-message.assistant ul,
+.chat-message.assistant ol {
+  padding-left: 1.5em;
+}
+
+.chat-message.assistant a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chat-message.assistant code {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #f0f2ed;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.9em;
+}
+
+.chat-message.assistant pre {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f3f4f1;
+}
+
+.chat-message.assistant pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.chat-message.assistant table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.chat-message.assistant th,
+.chat-message.assistant td {
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+}
+
+.flashcard-deck {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.flashcard-deck-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.flashcard-deck-label {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.flashcard-deck-header h3 {
+  margin: 3px 0 0;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.flashcard-count {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.flashcard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.flashcard {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #e1e4dd;
+  border-radius: 12px;
+  background: #fbfcfa;
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 160ms ease, background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.flashcard:hover {
+  transform: translateY(-1px);
+  border-color: #bdcbbb;
+  background: #f5f8f3;
+}
+
+.flashcard:focus-visible {
+  outline: 3px solid rgb(80 107 85 / 25%);
+  outline-offset: 2px;
+}
+
+.flashcard-face {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.flashcard-content {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-hint {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.chat-thinking {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.home-actions button {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #e1e4dd;
+  border-radius: 12px;
+  background: #fff;
+  color: #41463f;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 550;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.home-actions button:hover {
+  border-color: #cbd5c9;
+  background: #f5f7f3;
+}
+
+.composer {
+  padding: 17px 17px 12px 20px;
+  border: 1px solid #e1e4dd;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgb(36 48 35 / 5%);
+}
+
+.composer textarea {
+  width: 100%;
+  min-height: 34px;
+  resize: vertical;
+  border: 0;
+  outline: 0;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.composer textarea::placeholder {
+  color: #a0a49d;
+}
+
+.composer textarea:disabled {
+  cursor: not-allowed;
+}
+
+.chat-error {
+  margin: 10px 0 0;
+  color: #a53d36;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.composer-hint {
+  color: #a1a59e;
+  font-size: 11px;
+}
+
+.composer-hint a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.composer-hint a:hover {
+  text-decoration: underline;
+}
+
+.send-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.send-button:hover {
+  transform: translateY(-1px);
+  background: #405b46;
+}
+
+.send-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.send-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.auth-page {
+  width: 100%;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 48px 0;
+}
+
+.auth-card {
+  width: min(100%, 420px);
+  padding: 38px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgb(36 48 35 / 5%);
+}
+
+.auth-eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.auth-card h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+
+.auth-description {
+  margin: 10px 0 27px;
+  color: #777c74;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-form label {
+  margin: 0 0 7px;
+  color: #434840;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.auth-form input {
+  width: 100%;
+  height: 44px;
+  margin-bottom: 18px;
+  padding: 0 12px;
+  border: 1px solid #dfe2dc;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: var(--foreground);
+  font-size: 14px;
+}
+
+.auth-form input:focus {
+  border-color: #8da18d;
+  box-shadow: 0 0 0 3px rgb(80 107 85 / 10%);
+}
+
+.auth-submit {
+  min-height: 45px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 160ms ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: #405b46;
+}
+
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.auth-error {
+  margin: 0 0 15px;
+  color: #a53d36;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.auth-switch {
+  margin: 22px 0 0;
+  color: #777c74;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 0 20px;
+  }
+
+  .topbar {
+    height: 70px;
+  }
+
+  .composer {
+    padding-left: 15px;
+  }
+
+  .home-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .flashcard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-actions {
+    gap: 9px;
+  }
+
+  .account-name {
+    max-width: 32vw;
+    font-size: 12px;
+  }
+
+  .sign-in {
+    min-height: 37px;
+    padding: 0 13px;
+  }
+
+  .auth-card {
+    padding: 29px 23px;
+  }
 }

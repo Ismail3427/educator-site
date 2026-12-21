@@ -1,0 +1,176 @@
+"use server";
+
+import { headers } from "next/headers";
+import { SignJWT } from "jose";
+import type { FlashcardDeck } from "../lib/chat-types";
+import { auth } from "../lib/auth";
+
+type ActionResult = {
+  ok: boolean;
+  error?: string;
+  reply?: string;
+  conversationId?: string;
+  deck?: FlashcardDeck | null;
+};
+
+async function createUserJwt(
+  extraClaims: Record<string, string> = {},
+  includeEmail = false,
+): Promise<{ token?: string; error?: string }> {
+  let session;
+  try {
+    session = await auth.api.getSession({ headers: await headers() });
+  } catch {
+    return { error: "Unable to verify your Educator session." };
+  }
+
+  if (!session) {
+    return { error: "Please sign in before continuing." };
+  }
+
+  const jwtSecret = process.env.JWT_SECRET;
+  const encodedSecret = new TextEncoder().encode(jwtSecret ?? "");
+  if (encodedSecret.byteLength < 32) {
+    return { error: "JWT_SECRET must be configured with at least 32 bytes." };
+  }
+
+  try {
+    const claims = {
+      ...extraClaims,
+      userId: session.user.id,
+      ...(includeEmail ? { useremail: session.user.email } : {}),
+    };
+    const token = await new SignJWT(claims)
+      .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+      .setIssuer("educator-site")
+      .setAudience("django-user-api")
+      .setIssuedAt()
+      .setExpirationTime("2m")
+      .sign(encodedSecret);
+
+    return { token };
+  } catch (error) {
+    console.error("Could not sign Django API JWT:", error);
+    return { error: "Unable to authorize the Django request." };
+  }
+}
+
+function getApiUrl() {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  return apiUrl?.replace(/\/+$/, "");
+}
+
+async function postToDjango(
+  path: string,
+  token: string,
+  body?: Record<string, string>,
+) {
+  const apiUrl = getApiUrl();
+  if (!apiUrl) {
+    return { error: "NEXT_PUBLIC_API_URL is not configured." };
+  }
+
+  const response = await fetch(`${apiUrl}${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    cache: "no-store",
+  });
+
+  const result = (await response.json().catch(() => ({}))) as {
+    message?: string;
+    detail?: string;
+    reply?: string;
+    conversationId?: string;
+    deck?: FlashcardDeck | null;
+  };
+  if (!response.ok) {
+    return {
+      error:
+        result.message ??
+        result.detail ??
+        `Django request failed (HTTP ${response.status}).`,
+    };
+  }
+
+  return result;
+}
+
+export async function syncUserWithDjango(): Promise<ActionResult> {
+  const jwt = await createUserJwt({}, true);
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = await postToDjango("/user/create/", jwt.token);
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+
+    return { ok: true };
+  } catch (error) {
+    console.error("Django profile sync failed:", error);
+    return {
+      ok: false,
+      error: "The Django profile service is unavailable. Please retry.",
+    };
+  }
+}
+
+export async function sendChatMessage(
+  message: string,
+  conversationId?: string,
+): Promise<ActionResult> {
+  const trimmedMessage = message.trim();
+  if (!trimmedMessage) {
+    return { ok: false, error: "Enter a message before sending." };
+  }
+
+  const jwt = await createUserJwt(
+    conversationId ? { conversationId } : {},
+  );
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = conversationId
+      ? await postToDjango("/model/continue/", jwt.token, {
+          content: trimmedMessage,
+        })
+      : await postToDjango("/model/create/", jwt.token, {
+          message: trimmedMessage,
+        });
+
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+    if (!result.reply) {
+      return { ok: false, error: "Django returned an empty chat response." };
+    }
+    if (!conversationId && !result.conversationId) {
+      return {
+        ok: false,
+        error: "Django did not return the new conversation ID.",
+      };
+    }
+
+    return {
+      ok: true,
+      reply: result.reply,
+      conversationId: result.conversationId ?? conversationId,
+      deck: result.deck ?? null,
+    };
+  } catch (error) {
+    console.error("Django chat request failed:", error);
+    return {
+      ok: false,
+      error: "The Django chat service is unavailable. Please retry.",
+    };
+  }
+}
+
