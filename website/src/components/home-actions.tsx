@@ -48,7 +48,7 @@ export default function HomeActions() {
           <ArrowUpRightIcon />
         </span>
       </Link>
-      <button type="button">
+      <Link className="home-action-link" href="/flashcards">
         <span className="tool-icon flashcards-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <rect
@@ -72,7 +72,7 @@ export default function HomeActions() {
         <span className="tool-arrow" aria-hidden="true">
           <ArrowUpRightIcon />
         </span>
-      </button>
+      </Link>
       <button type="button">
         <span className="tool-icon quizzes-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">

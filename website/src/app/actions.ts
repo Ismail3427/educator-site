@@ -15,6 +15,7 @@ type ActionResult = {
   conversationId?: string;
   name?: string;
   deck?: FlashcardDeck | null;
+  decks?: FlashcardDeck[];
   conversations?: ConversationSummary[];
 };
 
@@ -28,6 +29,30 @@ function isConversationSummary(value: unknown): value is ConversationSummary {
     typeof value.name === "string" &&
     "preview" in value &&
     typeof value.preview === "string"
+  );
+}
+
+function isFlashcardDeck(value: unknown): value is FlashcardDeck {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "deck_id" in value &&
+    typeof value.deck_id === "string" &&
+    "topic" in value &&
+    typeof value.topic === "string" &&
+    "cards" in value &&
+    Array.isArray(value.cards) &&
+    value.cards.every(
+      (card) =>
+        card !== null &&
+        typeof card === "object" &&
+        "id" in card &&
+        typeof card.id === "string" &&
+        "front" in card &&
+        typeof card.front === "string" &&
+        "back" in card &&
+        typeof card.back === "string",
+    )
   );
 }
 
@@ -105,6 +130,7 @@ async function postToDjango(
     conversationId?: string;
     name?: string;
     deck?: FlashcardDeck | null;
+    decks?: unknown;
     conversations?: unknown;
   };
   if (!response.ok) {
@@ -226,6 +252,36 @@ export async function getConversations(): Promise<ActionResult> {
     return {
       ok: false,
       error: "The Django conversations service is unavailable. Please retry.",
+    };
+  }
+}
+
+export async function getFlashcardDecks(): Promise<ActionResult> {
+  const jwt = await createUserJwt();
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = await postToDjango("/model/deck/get/", jwt.token);
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+
+    const decks = result.decks;
+    if (!Array.isArray(decks) || !decks.every(isFlashcardDeck)) {
+      return {
+        ok: false,
+        error: "Django returned an invalid flashcard decks response.",
+      };
+    }
+
+    return { ok: true, decks };
+  } catch (error) {
+    console.error("Django flashcard decks request failed:", error);
+    return {
+      ok: false,
+      error: "The Django flashcards service is unavailable. Please retry.",
     };
   }
 }

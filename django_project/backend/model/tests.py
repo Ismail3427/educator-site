@@ -7,7 +7,7 @@ from rest_framework.test import APIClient
 
 from user.models import User
 
-from .models import Conversation, Message
+from .models import Conversation, Deck, Flashcard, Message
 
 
 JWT_SECRET = "test-jwt-secret-with-at-least-32-bytes"
@@ -191,6 +191,76 @@ class ConversationViewTests(TestCase):
     def test_get_conversations_returns_not_found_for_unknown_jwt_user(self):
         self.set_token("missing-user")
         response = self.client.post("/model/conversation/get/")
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_get_flashcard_decks_requires_jwt_user_id(self):
+        self.client.credentials()
+        response = self.client.post("/model/deck/get/")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_flashcard_decks_returns_only_decks_for_jwt_user(self):
+        deck = Deck.objects.create(
+            topic="Biology",
+            user=self.user,
+            conversation=self.conversation,
+        )
+        first_card = Flashcard.objects.create(
+            deck=deck,
+            front="What is a cell?",
+            back="The basic unit of life.",
+        )
+        second_card = Flashcard.objects.create(
+            deck=deck,
+            front="What is DNA?",
+            back="A molecule carrying genetic information.",
+        )
+        other_user = User.objects.create(
+            userId="other-user",
+            email="other@example.com",
+        )
+        other_conversation = Conversation.objects.create(user=other_user)
+        other_deck = Deck.objects.create(
+            topic="Private deck",
+            user=other_user,
+            conversation=other_conversation,
+        )
+        Flashcard.objects.create(
+            deck=other_deck,
+            front="Private question",
+            back="Private answer",
+        )
+        self.set_token(self.user.userId)
+
+        response = self.client.post("/model/deck/get/")
+
+        self.assertEqual(response.status_code, 200)
+        response_decks = response.json()["decks"]
+        self.assertEqual(len(response_decks), 1)
+        self.assertEqual(
+            (response_decks[0]["deck_id"], response_decks[0]["topic"]),
+            (str(deck.id), "Biology"),
+        )
+        self.assertCountEqual(
+            response_decks[0]["cards"],
+            [
+                {
+                    "id": str(first_card.id),
+                    "front": "What is a cell?",
+                    "back": "The basic unit of life.",
+                },
+                {
+                    "id": str(second_card.id),
+                    "front": "What is DNA?",
+                    "back": "A molecule carrying genetic information.",
+                },
+            ],
+        )
+
+    def test_get_flashcard_decks_returns_not_found_for_unknown_jwt_user(self):
+        self.set_token("missing-user")
+        response = self.client.post("/model/deck/get/")
 
         self.assertEqual(response.status_code, 404)
 

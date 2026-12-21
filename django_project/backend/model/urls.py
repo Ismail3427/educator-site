@@ -6,4 +6,5 @@ urlpatterns = [
     path("continue/", views.continue_conversation),
     path("conversation/get/", views.get_conversations_user),
     path("conversation/rename/", views.rename_conversation),
+    path("deck/get/", views.get_flashcard_decks_user),
 ]

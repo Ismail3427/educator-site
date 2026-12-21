@@ -13,8 +13,9 @@ import type { FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { sendChatMessage } from "../app/actions";
-import type { Flashcard, FlashcardDeck } from "../lib/chat-types";
+import type { FlashcardDeck } from "../lib/chat-types";
 import { authClient } from "../lib/auth-client";
+import FlashcardDeckView from "./flashcard-deck-view";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -70,57 +71,6 @@ function isFlashcardDeck(value: unknown): value is FlashcardDeck {
         "back" in card &&
         typeof card.back === "string",
     )
-  );
-}
-
-function FlashcardView({
-  card,
-  index,
-}: {
-  card: Flashcard;
-  index: number;
-}) {
-  const [showAnswer, setShowAnswer] = useState(false);
-
-  return (
-    <button
-      className="flashcard"
-      type="button"
-      aria-pressed={showAnswer}
-      aria-label={`${showAnswer ? "Show question" : "Reveal answer"} for card ${index + 1}`}
-      onClick={() => setShowAnswer((current) => !current)}
-    >
-      <span className="flashcard-face">{showAnswer ? "ANSWER" : "QUESTION"}</span>
-      <span className="flashcard-content">
-        {showAnswer ? card.back : card.front}
-      </span>
-      <span className="flashcard-hint">
-        {showAnswer ? "Click to see question" : "Click to reveal answer"}
-      </span>
-    </button>
-  );
-}
-
-function FlashcardDeckView({ deck }: { deck: FlashcardDeck }) {
-  if (!deck.cards.length) {
-    return null;
-  }
-
-  return (
-    <section className="flashcard-deck" aria-label={`Flashcards: ${deck.topic}`}>
-      <div className="flashcard-deck-header">
-        <div>
-          <span className="flashcard-deck-label">FLASHCARDS</span>
-          <h3>{deck.topic}</h3>
-        </div>
-        <span className="flashcard-count">{deck.cards.length} cards</span>
-      </div>
-      <div className="flashcard-grid">
-        {deck.cards.map((card, index) => (
-          <FlashcardView card={card} index={index} key={card.id} />
-        ))}
-      </div>
-    </section>
   );
 }
 
