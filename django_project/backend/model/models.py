@@ -11,8 +11,9 @@ class Conversation(models.Model):
 class Message(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     role = models.CharField()
-    message = models.CharField()
+    content = models.CharField()
     conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Deck(models.Model):
