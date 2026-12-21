@@ -1,0 +1,29 @@
+from django.db import models
+import uuid
+from user import models as user_models
+
+
+class Conversation(models.Model):
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
+
+
+class Message(models.Model):
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    role = models.CharField()
+    message = models.CharField()
+    conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+
+
+class Deck(models.Model):
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+    topic = models.CharField()
+    user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
+
+
+class Flashcard(models.Model):
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    front = models.CharField()
+    back = models.CharField()
+    deck = models.ForeignKey(to=Deck, on_delete=models.CASCADE)
