@@ -1009,6 +1009,12 @@ input {
   font-weight: 600;
 }
 
+.conversation-load-actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
 .composer {
   padding: 16px 16px 13px;
   border: 1px solid rgb(47 82 54 / 15%);

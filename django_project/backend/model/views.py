@@ -52,6 +52,10 @@ class RenameConversationSerializer(serializers.Serializer):
     )
 
 
+class ConversationHistorySerializer(serializers.Serializer):
+    conversationId = serializers.UUIDField()
+
+
 def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Response:
     jwt_secret = settings.JWT_SECRET
     if not jwt_secret or len(jwt_secret.encode("utf-8")) < 32:
@@ -300,6 +304,52 @@ def get_conversations_user(request):
                 }
                 for conversation in conversations
             ]
+        }
+    )
+
+
+@api_view(["POST"])
+def get_conversation_messages(request):
+    claims = _get_jwt_claims(request, ["userId", "conversationId"])
+    if isinstance(claims, Response):
+        return claims
+
+    serializer = ConversationHistorySerializer(
+        data={"conversationId": claims.get("conversationId")}
+    )
+    if not serializer.is_valid():
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        user = User.objects.get(userId=claims.get("userId"))
+    except User.DoesNotExist:
+        return Response(
+            {"message": "User not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    try:
+        conversation = Conversation.objects.get(
+            id=serializer.validated_data["conversationId"],
+            user=user,
+        )
+    except Conversation.DoesNotExist:
+        return Response(
+            {"message": "Conversation not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    messages = Message.objects.filter(
+        conversation=conversation,
+        role__in=["user", "assistant"],
+    ).order_by("created_at", "id")
+    return Response(
+        {
+            "conversationId": str(conversation.id),
+            "messages": [
+                {"role": message.role, "content": message.content}
+                for message in messages
+            ],
         }
     )
 

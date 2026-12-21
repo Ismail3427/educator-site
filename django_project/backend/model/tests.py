@@ -194,6 +194,66 @@ class ConversationViewTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_get_conversation_messages_requires_both_jwt_ids(self):
+        self.set_token(self.user.userId)
+        response = self.client.post("/model/conversation/messages/")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_conversation_messages_uses_jwt_ids_and_returns_history(self):
+        first_message = Message.objects.create(
+            role="user",
+            content="First question",
+            conversation=self.conversation,
+        )
+        second_message = Message.objects.create(
+            role="assistant",
+            content="First answer",
+            conversation=self.conversation,
+        )
+        start = datetime.now(timezone.utc)
+        Message.objects.filter(id=first_message.id).update(
+            created_at=start - timedelta(seconds=1)
+        )
+        Message.objects.filter(id=second_message.id).update(created_at=start)
+        another_conversation = Conversation.objects.create(user=self.user)
+        Message.objects.create(
+            role="user",
+            content="Not part of this history",
+            conversation=another_conversation,
+        )
+        self.set_token(self.user.userId, self.conversation.id)
+
+        response = self.client.post(
+            "/model/conversation/messages/",
+            {"conversationId": str(another_conversation.id)},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "conversationId": str(self.conversation.id),
+                "messages": [
+                    {"role": "user", "content": "First question"},
+                    {"role": "assistant", "content": "First answer"},
+                ],
+            },
+        )
+
+    def test_get_conversation_messages_rejects_another_users_conversation(self):
+        other_user = User.objects.create(
+            userId="other-user",
+            email="other@example.com",
+        )
+        other_conversation = Conversation.objects.create(user=other_user)
+        self.set_token(self.user.userId, other_conversation.id)
+
+        response = self.client.post("/model/conversation/messages/")
+
+        self.assertEqual(response.status_code, 404)
+
     def test_get_flashcard_decks_requires_jwt_user_id(self):
         self.client.credentials()
         response = self.client.post("/model/deck/get/")

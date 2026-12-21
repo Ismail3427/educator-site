@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { SignJWT } from "jose";
 import type {
+  ConversationMessage,
   ConversationSummary,
   FlashcardDeck,
 } from "../lib/chat-types";
@@ -17,6 +18,7 @@ type ActionResult = {
   deck?: FlashcardDeck | null;
   decks?: FlashcardDeck[];
   conversations?: ConversationSummary[];
+  messages?: ConversationMessage[];
 };
 
 function isConversationSummary(value: unknown): value is ConversationSummary {
@@ -53,6 +55,18 @@ function isFlashcardDeck(value: unknown): value is FlashcardDeck {
         "back" in card &&
         typeof card.back === "string",
     )
+  );
+}
+
+function isConversationMessage(value: unknown): value is ConversationMessage {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "role" in value &&
+    (value.role === "user" || value.role === "assistant") &&
+    "content" in value &&
+    typeof value.content === "string" &&
+    (!("deck" in value) || isFlashcardDeck(value.deck))
   );
 }
 
@@ -132,6 +146,7 @@ async function postToDjango(
     deck?: FlashcardDeck | null;
     decks?: unknown;
     conversations?: unknown;
+    messages?: unknown;
   };
   if (!response.ok) {
     return {
@@ -252,6 +267,49 @@ export async function getConversations(): Promise<ActionResult> {
     return {
       ok: false,
       error: "The Django conversations service is unavailable. Please retry.",
+    };
+  }
+}
+
+export async function getConversationMessages(
+  conversationId: string,
+): Promise<ActionResult> {
+  if (typeof conversationId !== "string" || !conversationId.trim()) {
+    return { ok: false, error: "A conversation ID is required." };
+  }
+
+  const jwt = await createUserJwt({ conversationId });
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = await postToDjango(
+      "/model/conversation/messages/",
+      jwt.token,
+    );
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+
+    const messages = result.messages;
+    if (
+      result.conversationId !== conversationId ||
+      !Array.isArray(messages) ||
+      !messages.every(isConversationMessage)
+    ) {
+      return {
+        ok: false,
+        error: "Django returned an invalid conversation history response.",
+      };
+    }
+
+    return { ok: true, conversationId, messages };
+  } catch (error) {
+    console.error("Django conversation history request failed:", error);
+    return {
+      ok: false,
+      error: "The Django conversation service is unavailable. Please retry.",
     };
   }
 }

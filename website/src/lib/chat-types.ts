@@ -15,3 +15,9 @@ export type ConversationSummary = {
   name: string;
   preview: string;
 };
+
+export type ConversationMessage = {
+  role: "user" | "assistant";
+  content: string;
+  deck?: FlashcardDeck;
+};

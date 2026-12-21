@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -13,18 +14,18 @@ import type { FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { sendChatMessage } from "../app/actions";
-import type { FlashcardDeck } from "../lib/chat-types";
+import type {
+  ConversationMessage,
+  FlashcardDeck,
+} from "../lib/chat-types";
 import { authClient } from "../lib/auth-client";
 import FlashcardDeckView from "./flashcard-deck-view";
 
-type ChatMessage = {
-  role: "user" | "assistant";
-  content: string;
-  deck?: FlashcardDeck;
-};
+type ChatMessage = ConversationMessage;
 
 type ChatInterfaceProps = {
   conversationId?: string;
+  initialMessages?: ChatMessage[];
 };
 
 const EMPTY_MESSAGES: ChatMessage[] = [];
@@ -114,6 +115,25 @@ function getStoredMessages(conversationId?: string): ChatMessage[] {
   return EMPTY_MESSAGES;
 }
 
+function mergeStoredDecks(
+  messages: ChatMessage[],
+  cachedMessages: ChatMessage[],
+): ChatMessage[] {
+  return messages.map((message, index) => {
+    const cachedMessage = cachedMessages[index];
+    if (
+      message.role === "assistant" &&
+      cachedMessage?.role === "assistant" &&
+      cachedMessage.content === message.content &&
+      cachedMessage.deck
+    ) {
+      return { ...message, deck: cachedMessage.deck };
+    }
+
+    return message;
+  });
+}
+
 function subscribeToMessages(
   conversationId: string | undefined,
   onStoreChange: () => void,
@@ -179,6 +199,7 @@ function LearningMark() {
 
 export default function ChatInterface({
   conversationId: initialConversationId,
+  initialMessages = EMPTY_MESSAGES,
 }: ChatInterfaceProps) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -188,19 +209,33 @@ export default function ChatInterface({
   const [isSending, setIsSending] = useState(false);
   const [pendingMessage, setPendingMessage] = useState("");
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const hasLocalUpdates = useRef(false);
+  const hydratedMessages = useMemo(() => {
+    const cachedMessages = getStoredMessages(initialConversationId);
+    return initialMessages.length > 0
+      ? mergeStoredDecks(initialMessages, cachedMessages)
+      : cachedMessages;
+  }, [initialConversationId, initialMessages]);
   const subscribe = useCallback(
     (onStoreChange: () => void) =>
       subscribeToMessages(conversationId, onStoreChange),
     [conversationId],
   );
   const getSnapshot = useCallback(
-    () => getStoredMessages(conversationId),
-    [conversationId],
+    () => {
+      const cachedMessages = getStoredMessages(conversationId);
+      if (hasLocalUpdates.current && cachedMessages.length > 0) {
+        return cachedMessages;
+      }
+
+      return conversationId ? hydratedMessages : cachedMessages;
+    },
+    [conversationId, hydratedMessages],
   );
   const messages = useSyncExternalStore(
     subscribe,
     getSnapshot,
-    () => EMPTY_MESSAGES,
+    () => initialMessages,
   );
 
   useEffect(() => {
@@ -246,10 +281,12 @@ export default function ChatInterface({
       ];
 
       if (!conversationId && result.conversationId) {
+        hasLocalUpdates.current = true;
         saveMessages(result.conversationId, updatedMessages);
         setConversationId(result.conversationId);
         router.push(`/conversation/${result.conversationId}`);
       } else if (conversationId) {
+        hasLocalUpdates.current = true;
         saveMessages(conversationId, updatedMessages);
       }
       setPendingMessage("");
@@ -335,7 +372,12 @@ export default function ChatInterface({
           </span>
           <button
             className="send-button"
-            disabled={!session || isPending || isSending || !message.trim()}
+            disabled={
+              !session ||
+              isPending ||
+              isSending ||
+              !message.trim()
+            }
             type="submit"
             aria-label="Send message"
           >
