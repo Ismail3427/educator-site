@@ -17,6 +17,7 @@ import { sendChatMessage } from "../app/actions";
 import type { ConversationMessage, FlashcardDeck } from "../lib/chat-types";
 import { authClient } from "../lib/auth-client";
 import FlashcardDeckView from "./flashcard-deck-view";
+import MiniQuiz from "./mini-quiz";
 
 type ChatMessage = ConversationMessage;
 
@@ -312,10 +313,7 @@ export default function ChatInterface({
                   {chatMessage.deck ? (
                     <FlashcardDeckView deck={chatMessage.deck} />
                   ) : null}
-                  {chatMessage.quiz ? (
-                    <></> // add quiz ui component here
-                  ) : 
-                  null}
+                  {chatMessage.quiz ? <MiniQuiz quiz={chatMessage.quiz} /> : null}
                 </>
               ) : (
                 chatMessage.content
