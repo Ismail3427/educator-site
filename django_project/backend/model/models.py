@@ -41,4 +41,5 @@ class Quiz(models.Model):
 class Question(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     question = models.CharField()
+    correct = models.BooleanField()
     quiz = models.ForeignKey(to=Quiz, on_delete=models.CASCADE)

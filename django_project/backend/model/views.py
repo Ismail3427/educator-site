@@ -115,7 +115,7 @@ def save_quiz_to_db(
     user: User, conversation: Conversation, quiz_data: CreateQuiz
 ) -> dict:
     quiz = Quiz.objects.create(
-        user=User, conversation=Conversation, name=quiz_data.topic
+        user=user, conversation=conversation, topic=quiz_data.topic
     )
 
     questions = [
@@ -123,7 +123,7 @@ def save_quiz_to_db(
         for q in quiz_data.questions
     ]
 
-    created_questions = Quiz.objects.bulk_create(questions)
+    created_questions = Question.objects.bulk_create(questions)
 
     return {
         "quiz_id": quiz.id,
