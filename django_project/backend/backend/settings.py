@@ -29,7 +29,11 @@ JWT_SECRET = os.getenv("JWT_SECRET", "")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = [
+    "http://localhost",
+    "http://localhost:3000",
+    "https://educatorbackend.vercel.app",
+]
 
 
 # Application definition
@@ -43,7 +47,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "model",
-    "user"
+    "user",
 ]
 
 MIDDLEWARE = [
