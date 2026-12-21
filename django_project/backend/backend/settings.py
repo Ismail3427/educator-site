@@ -30,9 +30,9 @@ JWT_SECRET = os.getenv("JWT_SECRET", "")
 DEBUG = False
 
 ALLOWED_HOSTS = [
-    "http://localhost",
-    "http://localhost:3000",
-    "https://educatorbackend.vercel.app",
+    "localhost",
+    "localhost:8000",
+    "educatorbackend.vercel.app",
 ]
 
 CORS_ALLOWED_ORIGINS = [
