@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7f3;
-  --foreground: #1d2921;
-  --muted: #788078;
-  --accent: #477656;
-  --accent-strong: #315e40;
-  --line: #e4e9e2;
-  --surface: rgb(255 255 255 / 84%);
+  --background: #f3f6f7;
+  --foreground: #182c35;
+  --muted: #71818a;
+  --accent: #347b72;
+  --accent-strong: #245e58;
+  --line: #dfe8e9;
+  --surface: rgb(255 255 255 / 92%);
 }
 
 @theme inline {
@@ -24,9 +24,7 @@
 body {
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at 50% 37%, #ffffff 0, #f8faf6 34%, transparent 76%),
-    linear-gradient(145deg, #f4f7f2, #f8f8f4 52%, #f0f5ef);
+  background: linear-gradient(180deg, #f8fbfc 0%, var(--background) 58%, #edf3f4 100%);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
@@ -51,8 +49,8 @@ input {
   z-index: -1;
   inset: 0;
   background:
-    radial-gradient(ellipse at 12% 18%, rgb(183 211 183 / 22%), transparent 34%),
-    radial-gradient(ellipse at 88% 78%, rgb(221 213 180 / 22%), transparent 34%);
+    radial-gradient(ellipse at 10% 14%, rgb(84 151 151 / 10%), transparent 38%),
+    radial-gradient(ellipse at 88% 72%, rgb(173 199 206 / 18%), transparent 36%);
   content: "";
   pointer-events: none;
 }
@@ -196,6 +194,53 @@ input {
 .chat-conversation {
   width: 100%;
 }
+
+.home-intro {
+  max-width: 700px;
+  margin: 20px auto 32px;
+  text-align: center;
+  animation: rise-in 520ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.home-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  color: var(--accent-strong);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.home-eyebrow span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgb(52 123 114 / 12%);
+}
+
+.home-intro h1 {
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--foreground);
+  font-size: clamp(34px, 5.6vw, 58px);
+  font-weight: 600;
+  letter-spacing: -2.8px;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.home-description {
+  max-width: 460px;
+  margin: 16px auto 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
 
 .chat-empty-state {
   display: flex;
@@ -618,13 +663,13 @@ input {
 }
 
 .flashcards-icon {
-  background: #f3f0e5;
-  color: #867342;
+  background: #e8f0f1;
+  color: #347b72;
 }
 
 .quizzes-icon {
-  background: #f3edf4;
-  color: #765982;
+  background: #e8f0f1;
+  color: #347b72;
 }
 
 .tool-arrow {
@@ -951,8 +996,8 @@ input {
 }
 
 .study-quiz-icon {
-  background: #f3edf4;
-  color: #765982;
+  background: #e8f0f1;
+  color: #347b72;
 }
 
 .study-deck-item {
@@ -999,8 +1044,8 @@ input {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 13px;
-  background: #f3f0e5;
-  color: #867342;
+  background: #e8f0f1;
+  color: #347b72;
 }
 
 .study-deck-icon svg {
@@ -1435,7 +1480,21 @@ input {
   }
 
   .chat {
-    padding: 42px 0 30px;
+    padding: 34px 0 30px;
+  }
+
+  .home-intro {
+    margin: 18px auto 27px;
+  }
+
+  .home-intro h1 {
+    letter-spacing: -1.8px;
+  }
+
+  .home-description {
+    max-width: 360px;
+    margin-top: 12px;
+    font-size: 14px;
   }
 
   .collection-page {
