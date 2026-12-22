@@ -11,7 +11,7 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import serializers, status
 
-from .models import Deck, Flashcard, Conversation, Message, Quiz, Question
+from .models import Deck, Flashcard, Conversation, Message, Quiz, Question, Answer
 from user.models import User
 
 client = OpenAI()
@@ -31,7 +31,16 @@ class CreateFlashcards(BaseModel):
 
 class QuestionSchema(BaseModel):
     question: str = Field(description="The question that is being asked")
-    correct: bool = Field(description="Whether this question is correct or not")
+
+
+class AnswerSchema(BaseModel):
+    answer: str = Field(
+        description="The answer to a question; Can be correct or incorrect"
+    )
+    correct: bool = Field(
+        description="Whether this is the correct answer to a question"
+    )
+    question: QuestionSchema = Field(description="Which question does this belong to")
 
 
 class CreateQuiz(BaseModel):
@@ -39,6 +48,7 @@ class CreateQuiz(BaseModel):
 
     topic: str = Field("The subject of the quiz or what it is asking")
     questions: list[QuestionSchema]
+    answers: list[AnswerSchema]
 
 
 TOOLS = [
@@ -118,19 +128,24 @@ def save_quiz_to_db(
         user=user, conversation=conversation, topic=quiz_data.topic
     )
 
-    questions = [
-        Question(quiz=quiz, question=q.question, correct=q.correct)
-        for q in quiz_data.questions
+    answers = [
+        Answer(answer=a.answer, correct=a.correct, question=a.question)
+        for a in quiz_data.answers
     ]
+
+    questions = [Question(quiz=quiz, question=q.question) for q in quiz_data.questions]
+
+    created_answers = Answer.objects.bulk_create(answers)
 
     created_questions = Question.objects.bulk_create(questions)
 
     return {
         "quiz_id": quiz.id,
         "topic": quiz.topic,
-        "questions": [
-            {"id": q.id, "question": q.question, "correct": q.correct}
-            for q in created_questions
+        "questions": [{"id": q.id, "question": q.question} for q in created_questions],
+        "answers": [
+            {"id": a.id, "question": a.question, "correct": a.correct}
+            for a in created_answers
         ],
     }
 

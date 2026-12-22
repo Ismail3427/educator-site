@@ -6,6 +6,7 @@ import type {
   ConversationMessage,
   ConversationSummary,
   FlashcardDeck,
+  Quiz,
 } from "../lib/chat-types";
 import { auth } from "../lib/auth";
 
@@ -19,6 +20,7 @@ type ActionResult = {
   decks?: FlashcardDeck[];
   conversations?: ConversationSummary[];
   messages?: ConversationMessage[];
+  quiz?: Quiz | null;
 };
 
 function isConversationSummary(value: unknown): value is ConversationSummary {
@@ -147,6 +149,7 @@ async function postToDjango(
     decks?: unknown;
     conversations?: unknown;
     messages?: unknown;
+    quiz?: Quiz | null;
   };
   if (!response.ok) {
     return {
@@ -191,9 +194,7 @@ export async function sendChatMessage(
     return { ok: false, error: "Enter a message before sending." };
   }
 
-  const jwt = await createUserJwt(
-    conversationId ? { conversationId } : {},
-  );
+  const jwt = await createUserJwt(conversationId ? { conversationId } : {});
   if (!jwt.token) {
     return { ok: false, error: jwt.error };
   }
@@ -225,6 +226,7 @@ export async function sendChatMessage(
       reply: result.reply,
       conversationId: result.conversationId ?? conversationId,
       deck: result.deck ?? null,
+      quiz: result.quiz ?? null,
     };
   } catch (error) {
     console.error("Django chat request failed:", error);
@@ -242,10 +244,7 @@ export async function getConversations(): Promise<ActionResult> {
   }
 
   try {
-    const result = await postToDjango(
-      "/model/conversation/get/",
-      jwt.token,
-    );
+    const result = await postToDjango("/model/conversation/get/", jwt.token);
     if ("error" in result) {
       return { ok: false, error: result.error };
     }
@@ -400,4 +399,3 @@ export async function renameConversation(
     };
   }
 }
-

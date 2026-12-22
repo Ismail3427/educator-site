@@ -313,7 +313,10 @@ export default function ChatInterface({
                   {chatMessage.deck ? (
                     <FlashcardDeckView deck={chatMessage.deck} />
                   ) : null}
-                  {chatMessage.quiz ? <MiniQuiz quiz={chatMessage.quiz} /> : null}
+                  {console.log(chatMessage)}
+                  {chatMessage.quiz ? (
+                    <MiniQuiz quiz={chatMessage.quiz} />
+                  ) : null}
                 </>
               ) : (
                 chatMessage.content
