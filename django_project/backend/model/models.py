@@ -32,7 +32,7 @@ class Flashcard(models.Model):
 
 
 class Quiz(models.Model):
-    id = models.UUIDField
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
     topic = models.CharField()
     conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
