@@ -60,6 +60,30 @@ function isFlashcardDeck(value: unknown): value is FlashcardDeck {
   );
 }
 
+function isQuiz(value: unknown): value is Quiz {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "topic" in value &&
+    typeof value.topic === "string" &&
+    "questions" in value &&
+    Array.isArray(value.questions) &&
+    value.questions.every(
+      (question) =>
+        question !== null &&
+        typeof question === "object" &&
+        "id" in question &&
+        typeof question.id === "string" &&
+        "question" in question &&
+        typeof question.question === "string" &&
+        "correct" in question &&
+        typeof question.correct === "boolean",
+    )
+  );
+}
+
 function isConversationMessage(value: unknown): value is ConversationMessage {
   return (
     value !== null &&
@@ -68,7 +92,8 @@ function isConversationMessage(value: unknown): value is ConversationMessage {
     (value.role === "user" || value.role === "assistant") &&
     "content" in value &&
     typeof value.content === "string" &&
-    (!("deck" in value) || isFlashcardDeck(value.deck))
+    (!("deck" in value) || isFlashcardDeck(value.deck)) &&
+    (!("quiz" in value) || isQuiz(value.quiz))
   );
 }
 
@@ -218,6 +243,12 @@ export async function sendChatMessage(
       return {
         ok: false,
         error: "Django did not return the new conversation ID.",
+      };
+    }
+    if (result.quiz != null && !isQuiz(result.quiz)) {
+      return {
+        ok: false,
+        error: "Django returned an invalid quiz response.",
       };
     }
 

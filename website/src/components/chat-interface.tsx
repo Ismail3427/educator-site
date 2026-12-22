@@ -44,7 +44,8 @@ function isChatMessageList(value: unknown): value is ChatMessage[] {
         (message.role === "user" || message.role === "assistant") &&
         "content" in message &&
         typeof message.content === "string" &&
-        (!("deck" in message) || isFlashcardDeck(message.deck)),
+        (!("deck" in message) || isFlashcardDeck(message.deck)) &&
+        (!("quiz" in message) || isQuiz(message.quiz)),
     )
   );
 }
@@ -69,6 +70,30 @@ function isFlashcardDeck(value: unknown): value is FlashcardDeck {
         typeof card.front === "string" &&
         "back" in card &&
         typeof card.back === "string",
+    )
+  );
+}
+
+function isQuiz(value: unknown): value is NonNullable<ChatMessage["quiz"]> {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "topic" in value &&
+    typeof value.topic === "string" &&
+    "questions" in value &&
+    Array.isArray(value.questions) &&
+    value.questions.every(
+      (question) =>
+        question !== null &&
+        typeof question === "object" &&
+        "id" in question &&
+        typeof question.id === "string" &&
+        "question" in question &&
+        typeof question.question === "string" &&
+        "correct" in question &&
+        typeof question.correct === "boolean",
     )
   );
 }
@@ -113,22 +138,29 @@ function getStoredMessages(conversationId?: string): ChatMessage[] {
   return EMPTY_MESSAGES;
 }
 
-function mergeStoredDecks(
+function mergeStoredAttachments(
   messages: ChatMessage[],
   cachedMessages: ChatMessage[],
 ): ChatMessage[] {
   return messages.map((message, index) => {
     const cachedMessage = cachedMessages[index];
     if (
-      message.role === "assistant" &&
-      cachedMessage?.role === "assistant" &&
-      cachedMessage.content === message.content &&
-      cachedMessage.deck
+      message.role !== "assistant" ||
+      cachedMessage?.role !== "assistant" ||
+      cachedMessage.content !== message.content
     ) {
-      return { ...message, deck: cachedMessage.deck };
+      return message;
     }
 
-    return message;
+    return {
+      ...message,
+      ...(!message.deck && cachedMessage.deck
+        ? { deck: cachedMessage.deck }
+        : {}),
+      ...(!message.quiz && cachedMessage.quiz
+        ? { quiz: cachedMessage.quiz }
+        : {}),
+    };
   });
 }
 
@@ -211,7 +243,7 @@ export default function ChatInterface({
   const hydratedMessages = useMemo(() => {
     const cachedMessages = getStoredMessages(initialConversationId);
     return initialMessages.length > 0
-      ? mergeStoredDecks(initialMessages, cachedMessages)
+      ? mergeStoredAttachments(initialMessages, cachedMessages)
       : cachedMessages;
   }, [initialConversationId, initialMessages]);
   const subscribe = useCallback(
@@ -272,6 +304,7 @@ export default function ChatInterface({
           role: "assistant",
           content: assistantReply,
           ...(result.deck ? { deck: result.deck } : {}),
+          ...(result.quiz ? { quiz: result.quiz } : {}),
         },
       ];
 
@@ -313,7 +346,6 @@ export default function ChatInterface({
                   {chatMessage.deck ? (
                     <FlashcardDeckView deck={chatMessage.deck} />
                   ) : null}
-                  {console.log(chatMessage)}
                   {chatMessage.quiz ? (
                     <MiniQuiz quiz={chatMessage.quiz} />
                   ) : null}
