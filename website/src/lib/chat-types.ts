@@ -4,10 +4,17 @@ export type Flashcard = {
   back: string;
 };
 
+export type QuizAnswer = {
+  id: string;
+  answer: string;
+  correct: boolean;
+};
+
 export type Question = {
   id: string;
   question: string;
-  correct: boolean;
+  answers?: QuizAnswer[];
+  correct?: boolean;
 };
 
 export type Quiz = {

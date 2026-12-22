@@ -92,8 +92,20 @@ function isQuiz(value: unknown): value is NonNullable<ChatMessage["quiz"]> {
         typeof question.id === "string" &&
         "question" in question &&
         typeof question.question === "string" &&
-        "correct" in question &&
-        typeof question.correct === "boolean",
+        (("correct" in question && typeof question.correct === "boolean") ||
+          ("answers" in question &&
+            Array.isArray(question.answers) &&
+            question.answers.every(
+              (answer: unknown) =>
+                answer !== null &&
+                typeof answer === "object" &&
+                "id" in answer &&
+                typeof answer.id === "string" &&
+                "answer" in answer &&
+                typeof answer.answer === "string" &&
+                "correct" in answer &&
+                typeof answer.correct === "boolean",
+            ))),
     )
   );
 }

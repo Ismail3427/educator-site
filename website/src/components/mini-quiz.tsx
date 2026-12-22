@@ -8,7 +8,7 @@ type MiniQuizProps = {
 };
 
 export default function MiniQuiz({ quiz }: MiniQuizProps) {
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
+  const [answers, setAnswers] = useState<Record<string, string | boolean>>({});
 
   return (
     <section className="mini-quiz" aria-label={`Mini quiz: ${quiz.topic}`}>
@@ -19,7 +19,11 @@ export default function MiniQuiz({ quiz }: MiniQuizProps) {
       <ol className="mini-quiz-questions">
         {quiz.questions.map((question, index) => {
           const hasAnswered = Object.hasOwn(answers, question.id);
-          const isCorrect = hasAnswered && answers[question.id] === question.correct;
+          const selectedAnswer = answers[question.id];
+          const correctAnswer = question.answers?.find((answer) => answer.correct);
+          const isCorrect = hasAnswered && (question.answers
+            ? question.answers.some((answer) => answer.id === selectedAnswer && answer.correct)
+            : selectedAnswer === question.correct);
 
           return (
             <li className="mini-quiz-question" key={question.id}>
@@ -28,32 +32,53 @@ export default function MiniQuiz({ quiz }: MiniQuizProps) {
                 {question.question}
               </p>
               <div className="mini-quiz-options" role="group" aria-label={`Answer question ${index + 1}`}>
-                {[true, false].map((answer) => (
-                  <button
-                    aria-pressed={hasAnswered && answers[question.id] === answer}
-                    className={`mini-quiz-option${
-                      hasAnswered && answers[question.id] === answer
-                        ? isCorrect
-                          ? " is-correct"
-                          : " is-incorrect"
-                        : ""
-                    }`}
-                    disabled={hasAnswered}
-                    key={String(answer)}
-                    onClick={() =>
-                      setAnswers((current) => ({ ...current, [question.id]: answer }))
-                    }
-                    type="button"
-                  >
-                    {answer ? "True" : "False"}
-                  </button>
-                ))}
+                {question.answers?.length
+                  ? question.answers.map((answer) => (
+                      <button
+                        aria-pressed={hasAnswered && selectedAnswer === answer.id}
+                        className={`mini-quiz-option${
+                          hasAnswered && selectedAnswer === answer.id
+                            ? answer.correct
+                              ? " is-correct"
+                              : " is-incorrect"
+                            : ""
+                        }`}
+                        disabled={hasAnswered}
+                        key={answer.id}
+                        onClick={() =>
+                          setAnswers((current) => ({ ...current, [question.id]: answer.id }))
+                        }
+                        type="button"
+                      >
+                        {answer.answer}
+                      </button>
+                    ))
+                  : [true, false].map((answer) => (
+                      <button
+                        aria-pressed={hasAnswered && selectedAnswer === answer}
+                        className={`mini-quiz-option${
+                          hasAnswered && selectedAnswer === answer
+                            ? isCorrect
+                              ? " is-correct"
+                              : " is-incorrect"
+                            : ""
+                        }`}
+                        disabled={hasAnswered}
+                        key={String(answer)}
+                        onClick={() =>
+                          setAnswers((current) => ({ ...current, [question.id]: answer }))
+                        }
+                        type="button"
+                      >
+                        {answer ? "True" : "False"}
+                      </button>
+                    ))}
               </div>
               {hasAnswered ? (
                 <p className={`mini-quiz-feedback${isCorrect ? " is-correct" : " is-incorrect"}`} role="status">
                   {isCorrect
                     ? "Correct!"
-                    : `Not quite. The correct answer is ${question.correct ? "True" : "False"}.`}
+                    : `Not quite. The correct answer is ${correctAnswer?.answer ?? (question.correct ? "True" : "False")}.`}
                 </p>
               ) : null}
             </li>

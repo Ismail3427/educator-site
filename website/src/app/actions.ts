@@ -60,28 +60,64 @@ function isFlashcardDeck(value: unknown): value is FlashcardDeck {
   );
 }
 
-function isQuiz(value: unknown): value is Quiz {
-  return (
-    value !== null &&
-    typeof value === "object" &&
-    "id" in value &&
-    typeof value.id === "string" &&
-    "topic" in value &&
-    typeof value.topic === "string" &&
-    "questions" in value &&
-    Array.isArray(value.questions) &&
-    value.questions.every(
-      (question) =>
-        question !== null &&
-        typeof question === "object" &&
-        "id" in question &&
-        typeof question.id === "string" &&
-        "question" in question &&
-        typeof question.question === "string" &&
-        "correct" in question &&
-        typeof question.correct === "boolean",
-    )
+function normalizeQuiz(value: unknown): Quiz | null {
+  if (value === null || typeof value !== "object") return null;
+
+  const raw = value as {
+    id?: unknown;
+    quiz_id?: unknown;
+    topic?: unknown;
+    questions?: unknown;
+    answers?: unknown;
+  };
+  const id = raw.id ?? raw.quiz_id;
+  if (
+    typeof id !== "string" ||
+    typeof raw.topic !== "string" ||
+    !Array.isArray(raw.questions)
+  ) {
+    return null;
+  }
+
+  const rawAnswers = Array.isArray(raw.answers) ? raw.answers : [];
+  const answers = rawAnswers.filter(
+    (answer): answer is {
+      id: string;
+      answer: string;
+      question: string;
+      correct: boolean;
+    } =>
+      answer !== null &&
+      typeof answer === "object" &&
+      "id" in answer && typeof answer.id === "string" &&
+      "answer" in answer && typeof answer.answer === "string" &&
+      "question" in answer && typeof answer.question === "string" &&
+      "correct" in answer && typeof answer.correct === "boolean",
   );
+
+  const questions = raw.questions.map((question, index) => {
+    if (question === null || typeof question !== "object") return null;
+    const candidate = question as { id?: unknown; question?: unknown; correct?: unknown };
+    if (typeof candidate.question !== "string") return null;
+    const questionId = typeof candidate.id === "string" ? candidate.id : String(index);
+    const choices = answers
+      .filter((answer) => answer.question === questionId)
+      .map(({ id: answerId, answer, correct }) => ({
+        id: answerId,
+        answer,
+        correct,
+      }));
+
+    return {
+      id: questionId,
+      question: candidate.question,
+      ...(choices.length ? { answers: choices } : {}),
+      ...(typeof candidate.correct === "boolean" ? { correct: candidate.correct } : {}),
+    };
+  });
+
+  if (questions.some((question) => question === null)) return null;
+  return { id, topic: raw.topic, questions } as Quiz;
 }
 
 function isConversationMessage(value: unknown): value is ConversationMessage {
@@ -93,7 +129,7 @@ function isConversationMessage(value: unknown): value is ConversationMessage {
     "content" in value &&
     typeof value.content === "string" &&
     (!("deck" in value) || isFlashcardDeck(value.deck)) &&
-    (!("quiz" in value) || isQuiz(value.quiz))
+    (!("quiz" in value) || value.quiz == null || normalizeQuiz(value.quiz) !== null)
   );
 }
 
@@ -174,7 +210,7 @@ async function postToDjango(
     decks?: unknown;
     conversations?: unknown;
     messages?: unknown;
-    quiz?: Quiz | null;
+    quiz?: unknown;
   };
   if (!response.ok) {
     return {
@@ -245,7 +281,8 @@ export async function sendChatMessage(
         error: "Django did not return the new conversation ID.",
       };
     }
-    if (result.quiz != null && !isQuiz(result.quiz)) {
+    const quiz = result.quiz == null ? null : normalizeQuiz(result.quiz);
+    if (result.quiz != null && !quiz) {
       return {
         ok: false,
         error: "Django returned an invalid quiz response.",
@@ -257,7 +294,7 @@ export async function sendChatMessage(
       reply: result.reply,
       conversationId: result.conversationId ?? conversationId,
       deck: result.deck ?? null,
-      quiz: result.quiz ?? null,
+      quiz,
     };
   } catch (error) {
     console.error("Django chat request failed:", error);
