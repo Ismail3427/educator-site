@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import ChatInterface from "../../../components/chat-interface";
 import HomeActions from "../../../components/home-actions";
-import { getConversationMessages } from "../../actions";
+import { getConversationMessages } from "../../../actions/collection-actions";
 
 async function ConversationContent({
   params,

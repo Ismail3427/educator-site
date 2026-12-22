@@ -1,21 +1,9 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { getConversations } from "../actions";
+import { getConversations } from "../../actions/collection-actions";
+import CollectionEmptyState from "../../components/collection-empty-state";
+import CollectionErrorState from "../../components/collection-error-state";
+import CollectionPageHeader from "../../components/collection-page-header";
 import ConversationList from "../../components/conversation-list";
-
-function BackArrowIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="m9.5 3.5-5 4.5 5 4.5M5 8h7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function ConversationIcon() {
   return (
@@ -43,21 +31,16 @@ async function ConversationsContent() {
   return (
     <>
       {!result.ok ? (
-        <div className="collection-state collection-error" role="alert">
-          <p>{result.error ?? "Unable to load your conversations."}</p>
-          <Link href="/signin">Sign in and try again</Link>
-        </div>
+        <CollectionErrorState
+          message={result.error ?? "Unable to load your conversations."}
+        />
       ) : conversations.length === 0 ? (
-        <div className="collection-state collection-empty">
-          <span className="collection-empty-icon" aria-hidden="true">
-            <ConversationIcon />
-          </span>
-          <h2>No conversations yet</h2>
-          <p>Your chats with Educator will appear here.</p>
-          <Link className="collection-primary-link" href="/">
-            Start a conversation
-          </Link>
-        </div>
+        <CollectionEmptyState
+          actionLabel="Start a conversation"
+          description="Your chats with Educator will appear here."
+          icon={<ConversationIcon />}
+          title="No conversations yet"
+        />
       ) : (
         <ConversationList conversations={conversations} />
       )}
@@ -68,16 +51,10 @@ async function ConversationsContent() {
 export default function ConversationsPage() {
   return (
     <main className="collection-page">
-      <Link className="collection-back-link" href="/">
-        <BackArrowIcon />
-        Back to chat
-      </Link>
-
-      <header className="collection-heading">
-        <p className="collection-eyebrow">YOUR LEARNING SPACE</p>
-        <h1>Conversations</h1>
-        <p>Pick up where you left off.</p>
-      </header>
+      <CollectionPageHeader
+        description="Pick up where you left off."
+        title="Conversations"
+      />
 
       <Suspense
         fallback={

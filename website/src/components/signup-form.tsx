@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { syncUserWithDjango } from "../app/actions";
+import { syncUserWithDjango } from "../actions/account-actions";
 import { authClient } from "../lib/auth-client";
 
 export default function SignUpForm() {

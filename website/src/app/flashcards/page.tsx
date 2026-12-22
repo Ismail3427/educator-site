@@ -1,22 +1,9 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { getFlashcardDecks } from "../actions";
-import FlashcardDeckView from "../../components/flashcard-deck-view";
-import type { FlashcardDeck } from "../../lib/chat-types";
-
-function BackArrowIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="m9.5 3.5-5 4.5 5 4.5M5 8h7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import { getFlashcardDecks } from "../../actions/collection-actions";
+import CollectionEmptyState from "../../components/collection-empty-state";
+import CollectionErrorState from "../../components/collection-error-state";
+import CollectionPageHeader from "../../components/collection-page-header";
+import FlashcardDeckList from "../../components/flashcard-deck-list";
 
 function DeckIcon() {
   return (
@@ -40,111 +27,39 @@ function DeckIcon() {
   );
 }
 
-function ChevronIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="m4 6 4 4 4-4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function DeckList({ decks }: { decks: FlashcardDeck[] }) {
-  return (
-    <section aria-label="Your flashcard decks">
-      <p className="collection-count">
-        {decks.length} {decks.length === 1 ? "deck" : "decks"}
-      </p>
-      <ul className="flashcard-deck-list">
-        {decks.map((deck) => (
-          <li key={deck.deck_id}>
-            <details className="study-deck-item">
-              <summary className="study-deck-summary">
-                <span className="study-deck-icon" aria-hidden="true">
-                  <DeckIcon />
-                </span>
-                <span className="study-deck-copy">
-                  <span className="study-deck-title">
-                    {deck.topic.trim() || "Untitled deck"}
-                  </span>
-                  <span className="study-deck-subtitle">
-                    Click to review your cards
-                  </span>
-                </span>
-                <span className="study-deck-count">
-                  {deck.cards.length}{" "}
-                  {deck.cards.length === 1 ? "card" : "cards"}
-                </span>
-                <span className="study-deck-chevron">
-                  <ChevronIcon />
-                </span>
-              </summary>
-              <div className="study-deck-content">
-                {deck.cards.length ? (
-                  <FlashcardDeckView deck={deck} showHeader={false} />
-                ) : (
-                  <p className="study-deck-empty">
-                    This deck doesn&apos;t have any cards yet.
-                  </p>
-                )}
-              </div>
-            </details>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 async function FlashcardsContent() {
   const result = await getFlashcardDecks();
   const decks = result.decks ?? [];
 
   if (!result.ok) {
     return (
-      <div className="collection-state collection-error" role="alert">
-        <p>{result.error ?? "Unable to load your flashcard decks."}</p>
-        <Link href="/signin">Sign in and try again</Link>
-      </div>
+      <CollectionErrorState
+        message={result.error ?? "Unable to load your flashcard decks."}
+      />
     );
   }
 
   if (decks.length === 0) {
     return (
-      <div className="collection-state collection-empty">
-        <span className="collection-empty-icon" aria-hidden="true">
-          <DeckIcon />
-        </span>
-        <h2>No flashcard decks yet</h2>
-        <p>Ask Educator to create flashcards and your decks will appear here.</p>
-        <Link className="collection-primary-link" href="/">
-          Ask Educator
-        </Link>
-      </div>
+      <CollectionEmptyState
+        actionLabel="Ask Educator"
+        description="Ask Educator to create flashcards and your decks will appear here."
+        icon={<DeckIcon />}
+        title="No flashcard decks yet"
+      />
     );
   }
 
-  return <DeckList decks={decks} />;
+  return <FlashcardDeckList decks={decks} />;
 }
 
 export default function FlashcardsPage() {
   return (
     <main className="collection-page">
-      <Link className="collection-back-link" href="/">
-        <BackArrowIcon />
-        Back to chat
-      </Link>
-
-      <header className="collection-heading">
-        <p className="collection-eyebrow">YOUR LEARNING SPACE</p>
-        <h1>Flashcard decks</h1>
-        <p>Review and practice what you&apos;ve learned.</p>
-      </header>
+      <CollectionPageHeader
+        description="Review and practice what you&apos;ve learned."
+        title="Flashcard decks"
+      />
 
       <Suspense
         fallback={
