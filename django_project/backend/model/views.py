@@ -424,13 +424,7 @@ def get_conversations_user(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    latest_user_message = Message.objects.filter(
-        conversation_id=OuterRef("pk"),
-        role="user",
-    ).order_by("-created_at", "-id")
-    conversations = Conversation.objects.filter(user=user).annotate(
-        preview=Subquery(latest_user_message.values("content")[:1])
-    )
+    conversations = Conversation.objects.filter(user=user).order_by("-id")
 
     return Response(
         {
@@ -438,7 +432,6 @@ def get_conversations_user(request):
                 {
                     "id": str(conversation.id),
                     "name": conversation.name,
-                    "preview": (conversation.preview or "")[:160],
                 }
                 for conversation in conversations
             ]
@@ -506,7 +499,7 @@ def get_flashcard_decks_user(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    decks = Deck.objects.filter(user=user).prefetch_related("flashcard_set")
+    decks = Deck.objects.filter(user=user).order_by("-id")
     return Response(
         {
             "decks": [
@@ -542,9 +535,7 @@ def get_mini_quizzes_user(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    quizzes = Quiz.objects.filter(user=user).prefetch_related(
-        "question_set__answer_set"
-    )
+    quizzes = Quiz.objects.filter(user=user).order_by("-id")
     return Response(
         {
             "quizzes": [
