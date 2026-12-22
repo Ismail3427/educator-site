@@ -17,6 +17,14 @@ from user.models import User
 client = OpenAI()
 
 
+class CreateConversationName(BaseModel):
+    """Call this to name the current conversation with the user"""
+
+    name: str = Field(
+        description="A good name for the current conversation with the user"
+    )
+
+
 class FlashcardSchema(BaseModel):
     front: str = Field(description="Question or prompt on the front of the card.")
     back: str = Field(description="Concise answer on the back of the card.")
@@ -54,6 +62,7 @@ class CreateQuiz(BaseModel):
 TOOLS = [
     openai.pydantic_function_tool(CreateFlashcards),
     openai.pydantic_function_tool(CreateQuiz),
+    openai.pydantic_function_tool(CreateConversationName),
 ]
 
 
@@ -118,6 +127,15 @@ def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Res
             {"message": "Invalid or expired bearer JWT."},
             status=status.HTTP_403_FORBIDDEN,
         )
+
+
+@transaction.atomic
+def save_new_name(
+    name_data: CreateConversationName, conversation: Conversation
+) -> dict:
+    conversation.name = name_data.name
+    conversation.save()
+    return conversation
 
 
 @transaction.atomic
@@ -239,8 +257,31 @@ def start_conversation_with_model(request):
         conversation=conversation,
     )
 
+    new_name_response = client.responses.parse(
+        model="gpt-6-luna",
+        input=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a helpful study tutor. Answer normal questions using clear Markdown. "
+                    "Only call CreateFlashcards when the user asks for flashcards."
+                    "Only call CreateQuiz when the user asks for a quiz."
+                ),
+            },
+            {"role": "user", "content": serializer.validated_data["message"]},
+            {
+                "role": "system",
+                "content": (
+                    """Create a name for the current conversation your having with the user using CreateConversationName"""
+                ),
+            },
+        ],
+        tools=TOOLS,
+    )
+
     saved_deck = None
     saved_quiz = None
+    new_name = None
 
     for item in response.output:
         if item.type == "function_call" and item.name == "CreateFlashcards":
@@ -249,6 +290,10 @@ def start_conversation_with_model(request):
             )
         if item.type == "function_call" and item.name == "CreateQuiz":
             saved_quiz = save_quiz_to_db(user, conversation, item.parsed_arguments)
+
+    for item in new_name_response.output:
+        if item.type == "function_call" and item.name == "CreateConversationName":
+            save_new_name(item.parsed_arguments, conversation)
 
     reply_text = response.output_text
 
