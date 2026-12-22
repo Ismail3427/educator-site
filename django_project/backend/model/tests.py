@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import json
 from unittest.mock import Mock, patch
 
 import jwt
@@ -7,7 +8,8 @@ from rest_framework.test import APIClient
 
 from user.models import User
 
-from .models import Conversation, Deck, Flashcard, Message
+from .models import Answer, Conversation, Deck, Flashcard, Message, Question, Quiz
+from .views import AnswerSchema, CreateQuiz, QuestionSchema, save_quiz_to_db
 
 
 JWT_SECRET = "test-jwt-secret-with-at-least-32-bytes"
@@ -37,6 +39,75 @@ class ConversationViewTests(TestCase):
         token = jwt.encode(claims, JWT_SECRET, algorithm="HS256")
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
         return f"Bearer {token}"
+
+    def test_save_quiz_creates_questions_before_linked_answers(self):
+        quiz_data = CreateQuiz(
+            topic="Basic science",
+            questions=[
+                QuestionSchema(question="What is H2O?"),
+                QuestionSchema(question="What powers plants?"),
+            ],
+            answers=[
+                AnswerSchema(
+                    answer="Water",
+                    correct=True,
+                    question=QuestionSchema(question="What is H2O?"),
+                ),
+                AnswerSchema(
+                    answer="Sunlight",
+                    correct=True,
+                    question=QuestionSchema(question="What powers plants?"),
+                ),
+                AnswerSchema(
+                    answer="Stone",
+                    correct=False,
+                    question=QuestionSchema(question="What is H2O?"),
+                ),
+            ],
+        )
+
+        result = save_quiz_to_db(self.user, self.conversation, quiz_data)
+
+        quiz = Quiz.objects.get(pk=result["quiz_id"])
+        questions = {
+            question.question: question for question in quiz.question_set.all()
+        }
+        json.dumps(result)
+        self.assertEqual(len(result["questions"]), 2)
+        self.assertEqual(quiz.user_id, self.user.id)
+        self.assertEqual(quiz.conversation_id, self.conversation.id)
+        self.assertCountEqual(
+            Answer.objects.filter(question__quiz=quiz).values_list(
+                "question__question", "answer", "correct"
+            ),
+            [
+                ("What is H2O?", "Water", True),
+                ("What is H2O?", "Stone", False),
+                ("What powers plants?", "Sunlight", True),
+            ],
+        )
+        self.assertEqual(len(questions), 2)
+        self.assertTrue(all(answer["question"] for answer in result["answers"]))
+
+    def test_save_quiz_rejects_answers_for_unknown_questions(self):
+        quiz_data = CreateQuiz(
+            topic="Basic science",
+            questions=[QuestionSchema(question="Known question")],
+            answers=[
+                AnswerSchema(
+                    answer="Answer",
+                    correct=True,
+                    question=QuestionSchema(question="Unknown question"),
+                )
+            ],
+        )
+
+        with self.assertRaisesRegex(ValueError, "undefined question"):
+            save_quiz_to_db(self.user, self.conversation, quiz_data)
+
+        self.assertFalse(Quiz.objects.exists())
+        self.assertFalse(Question.objects.exists())
+        self.assertFalse(Answer.objects.exists())
 
     @patch("model.views.client")
     def test_create_conversation_gets_user_id_from_jwt(self, mock_client):

@@ -128,24 +128,47 @@ def save_quiz_to_db(
         user=user, conversation=conversation, topic=quiz_data.topic
     )
 
-    answers = [
-        Answer(answer=a.answer, correct=a.correct, question=a.question)
-        for a in quiz_data.answers
+    questions = [
+        Question(quiz=quiz, question=question.question)
+        for question in quiz_data.questions
     ]
+    created_questions = Question.objects.bulk_create(questions)
+    questions_by_text = {question.question: question for question in created_questions}
 
-    questions = [Question(quiz=quiz, question=q.question) for q in quiz_data.questions]
+    answers = []
+    for answer_data in quiz_data.answers:
+        question_text = answer_data.question.question
+        question = questions_by_text.get(question_text)
+        if question is None:
+            raise ValueError(
+                f"Quiz answer references an undefined question: {question_text}"
+            )
+
+        answers.append(
+            Answer(
+                answer=answer_data.answer,
+                correct=answer_data.correct,
+                question=question,
+            )
+        )
 
     created_answers = Answer.objects.bulk_create(answers)
-
-    created_questions = Question.objects.bulk_create(questions)
 
     return {
         "quiz_id": quiz.id,
         "topic": quiz.topic,
-        "questions": [{"id": q.id, "question": q.question} for q in created_questions],
+        "questions": [
+            {"id": str(question.id), "question": question.question}
+            for question in created_questions
+        ],
         "answers": [
-            {"id": a.id, "question": a.question, "correct": a.correct}
-            for a in created_answers
+            {
+                "id": str(answer.id),
+                "answer": answer.answer,
+                "question": str(answer.question_id),
+                "correct": answer.correct,
+            }
+            for answer in created_answers
         ],
     }
 
