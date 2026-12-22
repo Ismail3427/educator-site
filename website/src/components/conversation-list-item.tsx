@@ -55,9 +55,7 @@ function RenameIcon() {
 
 function getConversationTitle(conversation: ConversationSummary) {
   const name = conversation.name.trim();
-  return name && name !== "New Conversation"
-    ? name
-    : conversation.preview.trim() || name || "Untitled conversation";
+  return name;
 }
 
 export default function ConversationListItem({
@@ -76,7 +74,6 @@ export default function ConversationListItem({
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const title = getConversationTitle(conversation);
-  const preview = conversation.preview.trim();
 
   function startRenaming() {
     onStartRenaming();
@@ -123,30 +120,30 @@ export default function ConversationListItem({
 
   if (isEditing) {
     return (
-      <li className="conversation-item">
-        <div className="conversation-edit-row">
-          <span className="conversation-card-icon" aria-hidden="true">
+      <li>
+        <div className="flex min-h-[76px] items-start gap-[13px] rounded-2xl border border-emerald-900/20 bg-white/90 p-3.5 shadow-md">
+          <span className="grid size-[42px] shrink-0 place-items-center rounded-[13px] bg-[#e8f0f1] text-accent [&_svg]:size-[22px]" aria-hidden="true">
             <ConversationIcon />
           </span>
-          <form className="conversation-rename-form" onSubmit={handleRename}>
+          <form className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-[9px] max-sm:grid-cols-1" onSubmit={handleRename}>
             <label
-              className="visually-hidden"
+              className="sr-only"
               htmlFor={`conversation-name-${conversation.id}`}
             >
               Conversation name
             </label>
             <input
               autoFocus
-              className="conversation-rename-input"
+              className="h-10 w-full min-w-0 rounded-[10px] border border-emerald-950/10 px-[11px] text-xs text-[#2f3d33] outline-none focus:border-accent/60 focus:ring-3 focus:ring-accent/10"
               disabled={isSaving}
               id={`conversation-name-${conversation.id}`}
               maxLength={120}
               onChange={(event) => setDraftName(event.target.value)}
               value={draftName}
             />
-            <div className="conversation-rename-actions">
+            <div className="flex items-center gap-[7px] max-sm:justify-end">
               <button
-                className="conversation-rename-cancel"
+                className="min-h-[38px] rounded-[10px] border border-emerald-950/10 bg-white px-3 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 disabled:cursor-not-allowed disabled:opacity-55"
                 disabled={isSaving}
                 onClick={cancelRenaming}
                 type="button"
@@ -154,7 +151,7 @@ export default function ConversationListItem({
                 Cancel
               </button>
               <button
-                className="conversation-rename-save"
+                className="min-h-[38px] rounded-[10px] border border-accent-strong bg-accent-strong px-3 text-[11px] font-semibold text-white hover:bg-[#244c32] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 disabled:cursor-not-allowed disabled:opacity-55"
                 disabled={isSaving || !draftName.trim()}
                 type="submit"
               >
@@ -162,7 +159,7 @@ export default function ConversationListItem({
               </button>
             </div>
             {error ? (
-              <p className="conversation-rename-error" role="alert">
+              <p className="col-span-full m-0 text-[11px] text-red-700" role="alert">
                 {error}
               </p>
             ) : null}
@@ -173,28 +170,28 @@ export default function ConversationListItem({
   }
 
   return (
-    <li className="conversation-item">
-      <div className="conversation-item-row">
+    <li>
+      <div className="flex items-center gap-2">
         <Link
-          className="conversation-card"
+          className="flex min-h-[76px] min-w-0 flex-1 items-center gap-3.5 rounded-2xl border border-emerald-950/10 bg-white/80 px-4 py-3 text-inherit no-underline shadow-sm transition hover:-translate-y-px hover:border-emerald-900/25 hover:bg-white hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 max-sm:px-3"
           href={`/conversation/${encodeURIComponent(conversation.id)}`}
         >
-          <span className="conversation-card-icon" aria-hidden="true">
+          <span className="grid size-[42px] shrink-0 place-items-center rounded-[13px] bg-[#e8f0f1] text-accent [&_svg]:size-[22px]" aria-hidden="true">
             <ConversationIcon />
           </span>
-          <span className="conversation-card-copy">
-            <span className="conversation-card-title">{title}</span>
-            <span className="conversation-card-subtitle">
-              {preview ? "Recent message" : "Continue conversation"}
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#2f3d33]">{title}</span>
+            <span className="text-[11px] text-slate-500">
+              Continue conversation
             </span>
           </span>
-          <span className="conversation-card-arrow">
+          <span className="grid size-[30px] shrink-0 place-items-center rounded-[10px] border border-emerald-950/10 text-slate-500 [&_svg]:size-4">
             <OpenArrowIcon />
           </span>
         </Link>
         <button
           aria-label={`Rename ${title}`}
-          className="conversation-rename-button"
+          className="grid size-[42px] shrink-0 place-items-center rounded-[13px] border border-emerald-950/10 bg-white/80 text-slate-500 transition hover:border-emerald-900/25 hover:bg-white hover:text-accent-strong focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 [&_svg]:size-[19px]"
           onClick={startRenaming}
           type="button"
         >

@@ -27,7 +27,7 @@ SECRET_KEY = "django-insecure-y2s1p^!x#u)76zr7of#jjb!&xyy9sge%oo_*0xx)9+2@um1edb
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = [
     "localhost",

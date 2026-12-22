@@ -32,7 +32,6 @@ export type FlashcardDeck = {
 export type ConversationSummary = {
   id: string;
   name: string;
-  preview: string;
 };
 
 export type ConversationMessage = {

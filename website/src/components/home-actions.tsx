@@ -25,9 +25,9 @@ export default function HomeActions() {
   }
 
   return (
-    <nav className="home-actions" aria-label="Educator tools">
-      <Link className="home-action-link" href="/conversations">
-        <span className="tool-icon conversations-icon" aria-hidden="true">
+    <nav className="mt-3.5 grid grid-cols-3 gap-[11px] max-sm:grid-cols-1 max-sm:gap-[9px]" aria-label="Educator tools">
+      <Link className="flex min-h-[59px] min-w-0 items-center gap-2.5 rounded-[15px] border border-emerald-950/10 bg-white/70 px-3.5 text-left text-[11px] font-semibold text-slate-700 no-underline transition hover:-translate-y-0.5 hover:border-emerald-900/25 hover:bg-white hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent/30" href="/conversations">
+        <span className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-accent/10 text-accent-strong [&_svg]:size-[19px]" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path
               d="M5 6.5h14v10H9l-4 3v-13Z"
@@ -44,12 +44,12 @@ export default function HomeActions() {
           </svg>
         </span>
         <span>View conversations</span>
-        <span className="tool-arrow" aria-hidden="true">
+        <span className="ml-auto text-muted [&_svg]:size-4" aria-hidden="true">
           <ArrowUpRightIcon />
         </span>
       </Link>
-      <Link className="home-action-link" href="/flashcards">
-        <span className="tool-icon flashcards-icon" aria-hidden="true">
+      <Link className="flex min-h-[59px] min-w-0 items-center gap-2.5 rounded-[15px] border border-emerald-950/10 bg-white/70 px-3.5 text-left text-[11px] font-semibold text-slate-700 no-underline transition hover:-translate-y-0.5 hover:border-emerald-900/25 hover:bg-white hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent/30" href="/flashcards">
+        <span className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-accent/10 text-accent-strong [&_svg]:size-[19px]" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <rect
               x="6"
@@ -69,12 +69,12 @@ export default function HomeActions() {
           </svg>
         </span>
         <span>View flashcards</span>
-        <span className="tool-arrow" aria-hidden="true">
+        <span className="ml-auto text-muted [&_svg]:size-4" aria-hidden="true">
           <ArrowUpRightIcon />
         </span>
       </Link>
-      <Link className="home-action-link" href="/quizzes">
-        <span className="tool-icon quizzes-icon" aria-hidden="true">
+      <Link className="flex min-h-[59px] min-w-0 items-center gap-2.5 rounded-[15px] border border-emerald-950/10 bg-white/70 px-3.5 text-left text-[11px] font-semibold text-slate-700 no-underline transition hover:-translate-y-0.5 hover:border-emerald-900/25 hover:bg-white hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent/30" href="/quizzes">
+        <span className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-accent/10 text-accent-strong [&_svg]:size-[19px]" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path
               d="M12 3.5 14.4 9l5.6 2-5.6 2L12 18.5 9.6 13 4 11l5.6-2L12 3.5Z"
@@ -89,7 +89,7 @@ export default function HomeActions() {
           </svg>
         </span>
         <span>View mini-quizzes</span>
-        <span className="tool-arrow" aria-hidden="true">
+        <span className="ml-auto text-muted [&_svg]:size-4" aria-hidden="true">
           <ArrowUpRightIcon />
         </span>
       </Link>

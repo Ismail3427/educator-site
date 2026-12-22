@@ -424,7 +424,7 @@ def get_conversations_user(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    conversations = Conversation.objects.filter(user=user).order_by("-id")
+    conversations = Conversation.objects.filter(user=user).order_by("-created_at")
 
     return Response(
         {
@@ -499,7 +499,7 @@ def get_flashcard_decks_user(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    decks = Deck.objects.filter(user=user).order_by("-id")
+    decks = Deck.objects.filter(user=user).order_by("-created_at")
     return Response(
         {
             "decks": [
@@ -535,7 +535,7 @@ def get_mini_quizzes_user(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    quizzes = Quiz.objects.filter(user=user).order_by("-id")
+    quizzes = Quiz.objects.filter(user=user).order_by("-created_at")
     return Response(
         {
             "quizzes": [

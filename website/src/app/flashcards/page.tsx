@@ -55,7 +55,7 @@ async function FlashcardsContent() {
 
 export default function FlashcardsPage() {
   return (
-    <main className="collection-page">
+    <main className="mx-auto w-full max-w-[820px] flex-1 py-12 pb-16 max-sm:py-[34px] max-sm:pb-12">
       <CollectionPageHeader
         description="Review and practice what you&apos;ve learned."
         title="Flashcard decks"
@@ -63,7 +63,7 @@ export default function FlashcardsPage() {
 
       <Suspense
         fallback={
-          <p className="collection-loading" role="status">
+          <p className="m-0 py-[18px] text-xs text-muted" role="status">
             Loading your flashcards...
           </p>
         }

@@ -15,11 +15,11 @@ export default function ConversationList({
 
   return (
     <section aria-label="Your conversations">
-      <p className="collection-count">
+      <p className="mb-2.5 ml-0.5 text-[11px] font-medium text-slate-500">
         {conversations.length}{" "}
         {conversations.length === 1 ? "conversation" : "conversations"}
       </p>
-      <ul className="conversation-list">
+      <ul className="m-0 flex list-none flex-col gap-[9px] p-0">
         {conversations.map((conversation) => (
           <ConversationListItem
             conversation={conversation}

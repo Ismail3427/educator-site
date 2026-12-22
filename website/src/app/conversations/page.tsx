@@ -50,7 +50,7 @@ async function ConversationsContent() {
 
 export default function ConversationsPage() {
   return (
-    <main className="collection-page">
+    <main className="mx-auto w-full max-w-[820px] flex-1 py-12 pb-16 max-sm:py-[34px] max-sm:pb-12">
       <CollectionPageHeader
         description="Pick up where you left off."
         title="Conversations"
@@ -58,7 +58,7 @@ export default function ConversationsPage() {
 
       <Suspense
         fallback={
-          <p className="collection-loading" role="status">
+          <p className="m-0 py-[18px] text-xs text-muted" role="status">
             Loading your conversations...
           </p>
         }

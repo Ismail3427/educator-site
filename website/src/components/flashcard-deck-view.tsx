@@ -14,17 +14,17 @@ function FlashcardView({
 
   return (
     <button
-      className="flashcard"
+      className="flex min-h-[132px] w-full flex-col items-start justify-between gap-3 rounded-xl border border-emerald-950/10 bg-gradient-to-br from-white to-[#f8faf7] p-[15px] text-left text-foreground transition hover:-translate-y-px hover:border-emerald-900/30 hover:bg-[#f6faf5] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30"
       type="button"
       aria-pressed={showAnswer}
       aria-label={`${showAnswer ? "Show question" : "Reveal answer"} for card ${index + 1}`}
       onClick={() => setShowAnswer((current) => !current)}
     >
-      <span className="flashcard-face">{showAnswer ? "ANSWER" : "QUESTION"}</span>
-      <span className="flashcard-content">
+      <span className="text-[9px] font-bold tracking-[1px] text-accent">{showAnswer ? "ANSWER" : "QUESTION"}</span>
+      <span className="w-full text-[13px] font-medium leading-relaxed [overflow-wrap:anywhere]">
         {showAnswer ? card.back : card.front}
       </span>
-      <span className="flashcard-hint">
+      <span className="text-[10px] text-muted">
         {showAnswer ? "Click to see question" : "Click to reveal answer"}
       </span>
     </button>
@@ -43,17 +43,20 @@ export default function FlashcardDeckView({
   }
 
   return (
-    <section className="flashcard-deck" aria-label={`Flashcards: ${deck.topic}`}>
+    <section
+      className={showHeader ? "mt-4 border-t border-line pt-3.5" : ""}
+      aria-label={`Flashcards: ${deck.topic}`}
+    >
       {showHeader ? (
-        <div className="flashcard-deck-header">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <span className="flashcard-deck-label">FLASHCARDS</span>
-            <h3>{deck.topic}</h3>
+            <span className="text-[9px] font-bold tracking-[1.2px] text-accent">FLASHCARDS</span>
+            <h3 className="mt-[3px] text-[15px] font-semibold text-foreground">{deck.topic}</h3>
           </div>
-          <span className="flashcard-count">{deck.cards.length} cards</span>
+          <span className="whitespace-nowrap text-[11px] text-muted">{deck.cards.length} cards</span>
         </div>
       ) : null}
-      <div className="flashcard-grid">
+      <div className="grid grid-cols-2 gap-2.5 max-sm:grid-cols-1">
         {deck.cards.map((card, index) => (
           <FlashcardView card={card} index={index} key={card.id} />
         ))}

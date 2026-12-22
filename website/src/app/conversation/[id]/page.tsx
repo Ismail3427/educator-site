@@ -13,11 +13,11 @@ async function ConversationContent({
   const result = await getConversationMessages(id);
   if (!result.ok || !result.messages) {
     return (
-      <div className="collection-state collection-error" role="alert">
-        <p>{result.error ?? "Unable to load this conversation."}</p>
-        <div className="conversation-load-actions">
-          <Link href="/signin">Sign in</Link>
-          <Link href="/conversations">Back to conversations</Link>
+      <div className="rounded-[18px] border border-emerald-950/10 bg-white/75 p-8 text-center text-red-800" role="alert">
+        <p className="m-0 mb-[18px] text-xs leading-relaxed text-muted">{result.error ?? "Unable to load this conversation."}</p>
+        <div className="flex justify-center gap-[18px]">
+          <Link className="text-xs font-semibold text-accent-strong underline" href="/signin">Sign in</Link>
+          <Link className="text-xs font-semibold text-accent-strong underline" href="/conversations">Back to conversations</Link>
         </div>
       </div>
     );
@@ -38,8 +38,8 @@ export default function ConversationPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <main className="chat">
-      <Suspense fallback={<p className="chat-thinking">Loading conversation...</p>}>
+    <main className="mx-auto my-auto w-full max-w-[820px] py-[52px] pb-[42px] max-sm:py-[34px] max-sm:pb-[30px]">
+      <Suspense fallback={<p className="m-0 text-xs text-muted">Loading conversation...</p>}>
         <ConversationContent params={params} />
       </Suspense>
       <HomeActions />

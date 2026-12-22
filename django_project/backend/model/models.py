@@ -7,6 +7,7 @@ class Conversation(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     name = models.CharField(default="New Conversation")
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Message(models.Model):
@@ -22,6 +23,7 @@ class Deck(models.Model):
     conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
     topic = models.CharField()
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Flashcard(models.Model):
@@ -36,6 +38,7 @@ class Quiz(models.Model):
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
     topic = models.CharField()
     conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class Question(models.Model):

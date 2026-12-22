@@ -116,7 +116,7 @@ export default function ChatInterface({
     }
   }
   return (
-    <section className="chat-conversation" aria-label="Chat with Educator">
+    <section className="w-full" aria-label="Chat with Educator">
       <ChatThread
         isSending={isSending}
         messages={messages}

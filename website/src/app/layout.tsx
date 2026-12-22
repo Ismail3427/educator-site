@@ -24,8 +24,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full bg-background antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <div className="app-shell">
+      <body className="min-h-full bg-gradient-to-b from-[#f8fbfc] via-background to-[#edf3f4] font-sans text-foreground">
+        <div className="relative isolate flex min-h-screen flex-col px-[clamp(22px,6.8vw,104px)]">
           <SiteHeader />
           {children}
         </div>

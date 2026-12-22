@@ -12,9 +12,7 @@ export function isConversationSummary(value: unknown): value is ConversationSumm
     "id" in value &&
     typeof value.id === "string" &&
     "name" in value &&
-    typeof value.name === "string" &&
-    "preview" in value &&
-    typeof value.preview === "string"
+    typeof value.name === "string"
   );
 }
 
