@@ -155,7 +155,7 @@ def save_quiz_to_db(
     created_answers = Answer.objects.bulk_create(answers)
 
     return {
-        "quiz_id": quiz.id,
+        "quiz_id": str(quiz.id),
         "topic": quiz.topic,
         "questions": [
             {"id": str(question.id), "question": question.question}
@@ -478,6 +478,53 @@ def get_flashcard_decks_user(request):
                     ],
                 }
                 for deck in decks
+            ]
+        }
+    )
+
+
+@api_view(["POST"])
+def get_mini_quizzes_user(request):
+    claims = _get_jwt_claims(request, ["userId"])
+    if isinstance(claims, Response):
+        return claims
+
+    try:
+        user = User.objects.get(userId=claims.get("userId"))
+    except User.DoesNotExist:
+        return Response(
+            {"message": "User not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    quizzes = Quiz.objects.filter(user=user).prefetch_related(
+        "question_set__answer_set"
+    )
+    return Response(
+        {
+            "quizzes": [
+                {
+                    "id": str(quiz.id),
+                    "topic": quiz.topic,
+                    "questions": [
+                        {
+                            "id": str(question.id),
+                            "question": question.question,
+                        }
+                        for question in quiz.question_set.all()
+                    ],
+                    "answers": [
+                        {
+                            "id": str(answer.id),
+                            "answer": answer.answer,
+                            "question": str(answer.question_id),
+                            "correct": answer.correct,
+                        }
+                        for question in quiz.question_set.all()
+                        for answer in question.answer_set.all()
+                    ],
+                }
+                for quiz in quizzes
             ]
         }
     )

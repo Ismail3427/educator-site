@@ -21,6 +21,7 @@ type ActionResult = {
   conversations?: ConversationSummary[];
   messages?: ConversationMessage[];
   quiz?: Quiz | null;
+  quizzes?: Quiz[];
 };
 
 function isConversationSummary(value: unknown): value is ConversationSummary {
@@ -217,6 +218,7 @@ async function postToDjango(
     conversations?: unknown;
     messages?: unknown;
     quiz?: unknown;
+    quizzes?: unknown;
   };
   if (!response.ok) {
     return {
@@ -413,6 +415,47 @@ export async function getFlashcardDecks(): Promise<ActionResult> {
     return {
       ok: false,
       error: "The Django flashcards service is unavailable. Please retry.",
+    };
+  }
+}
+
+export async function getMiniQuizzes(): Promise<ActionResult> {
+  const jwt = await createUserJwt();
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = await postToDjango("/model/quiz/get/", jwt.token);
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+
+    if (!Array.isArray(result.quizzes)) {
+      return {
+        ok: false,
+        error: "Django returned an invalid mini-quizzes response.",
+      };
+    }
+
+    const quizzes: Quiz[] = [];
+    for (const rawQuiz of result.quizzes) {
+      const quiz = normalizeQuiz(rawQuiz);
+      if (!quiz) {
+        return {
+          ok: false,
+          error: "Django returned an invalid mini-quiz.",
+        };
+      }
+      quizzes.push(quiz);
+    }
+
+    return { ok: true, quizzes };
+  } catch (error) {
+    console.error("Django mini-quizzes request failed:", error);
+    return {
+      ok: false,
+      error: "The Django mini-quizzes service is unavailable. Please retry.",
     };
   }
 }

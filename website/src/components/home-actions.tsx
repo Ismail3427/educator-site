@@ -73,7 +73,7 @@ export default function HomeActions() {
           <ArrowUpRightIcon />
         </span>
       </Link>
-      <button type="button">
+      <Link className="home-action-link" href="/quizzes">
         <span className="tool-icon quizzes-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path
@@ -92,7 +92,7 @@ export default function HomeActions() {
         <span className="tool-arrow" aria-hidden="true">
           <ArrowUpRightIcon />
         </span>
-      </button>
+      </Link>
     </nav>
   );
 }

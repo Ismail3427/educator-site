@@ -395,6 +395,82 @@ class ConversationViewTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_get_mini_quizzes_requires_jwt_user_id(self):
+        self.client.credentials()
+        response = self.client.post("/model/quiz/get/")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_mini_quizzes_returns_only_the_current_users_quizzes(self):
+        quiz = Quiz.objects.create(
+            user=self.user,
+            conversation=self.conversation,
+            topic="Basic science",
+        )
+        question = Question.objects.create(
+            quiz=quiz,
+            question="What is H2O?",
+        )
+        correct_answer = Answer.objects.create(
+            question=question,
+            answer="Water",
+            correct=True,
+        )
+        incorrect_answer = Answer.objects.create(
+            question=question,
+            answer="Oxygen",
+            correct=False,
+        )
+        other_user = User.objects.create(
+            userId="other-user",
+            email="other@example.com",
+        )
+        other_conversation = Conversation.objects.create(user=other_user)
+        other_quiz = Quiz.objects.create(
+            user=other_user,
+            conversation=other_conversation,
+            topic="Private quiz",
+        )
+        Question.objects.create(quiz=other_quiz, question="Private question")
+        self.set_token(self.user.userId)
+
+        response = self.client.post("/model/quiz/get/")
+
+        self.assertEqual(response.status_code, 200)
+        response_quizzes = response.json()["quizzes"]
+        self.assertEqual(len(response_quizzes), 1)
+        self.assertEqual(
+            (response_quizzes[0]["id"], response_quizzes[0]["topic"]),
+            (str(quiz.id), "Basic science"),
+        )
+        self.assertEqual(
+            response_quizzes[0]["questions"],
+            [{"id": str(question.id), "question": "What is H2O?"}],
+        )
+        self.assertCountEqual(
+            response_quizzes[0]["answers"],
+            [
+                {
+                    "id": str(correct_answer.id),
+                    "answer": "Water",
+                    "question": str(question.id),
+                    "correct": True,
+                },
+                {
+                    "id": str(incorrect_answer.id),
+                    "answer": "Oxygen",
+                    "question": str(question.id),
+                    "correct": False,
+                },
+            ],
+        )
+
+    def test_get_mini_quizzes_returns_not_found_for_unknown_jwt_user(self):
+        self.set_token("missing-user")
+        response = self.client.post("/model/quiz/get/")
+
+        self.assertEqual(response.status_code, 404)
+
     def test_rename_conversation_requires_both_jwt_ids(self):
         self.set_token(self.user.userId)
         response = self.client.post(

@@ -941,6 +941,20 @@ input {
   list-style: none;
 }
 
+.mini-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-quiz-icon {
+  background: #f3edf4;
+  color: #765982;
+}
+
 .study-deck-item {
   overflow: hidden;
   border: 1px solid rgb(49 94 64 / 10%);
