@@ -55,8 +55,8 @@ class CreateQuiz(BaseModel):
     """Call this tool ONLY when the user asks to generate, create, ask, or make a quiz or mini quiz"""
 
     topic: str = Field("The subject of the quiz or what it is asking")
-    questions: list[QuestionSchema]
-    answers: list[AnswerSchema]
+    questions: list[QuestionSchema] = Field("There should be multiple questions")
+    answers: list[AnswerSchema] = Field("Each question should have multiple answers")
 
 
 TOOLS = [
