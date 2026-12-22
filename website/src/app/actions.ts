@@ -70,9 +70,15 @@ function normalizeQuiz(value: unknown): Quiz | null {
     questions?: unknown;
     answers?: unknown;
   };
-  const id = raw.id ?? raw.quiz_id;
+  const rawId = raw.id ?? raw.quiz_id;
+  const id =
+    typeof rawId === "string"
+      ? rawId
+      : typeof rawId === "number" && Number.isFinite(rawId)
+        ? String(rawId)
+        : null;
   if (
-    typeof id !== "string" ||
+    !id ||
     typeof raw.topic !== "string" ||
     !Array.isArray(raw.questions)
   ) {
