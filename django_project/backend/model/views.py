@@ -127,6 +127,11 @@ def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Res
             {"message": "Invalid or expired bearer JWT."},
             status=status.HTTP_403_FORBIDDEN,
         )
+    except jwt.InvalidSignatureError:
+        return Response(
+            {"message": "Invalid signature of jwt"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
 
 
 @transaction.atomic
