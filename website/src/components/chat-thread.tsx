@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import type { ConversationMessage } from "../lib/chat-types";
 import ChatMessageView from "./chat-message";
 import EducatorMark from "./educator-mark";
@@ -11,6 +14,22 @@ export default function ChatThread({
   pendingMessage: string;
   isSending: boolean;
 }) {
+  const threadRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (!thread) {
+      return;
+    }
+
+    thread.scrollTo({
+      top: thread.scrollHeight,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }, [messages.length, pendingMessage, isSending]);
+
   if (messages.length === 0 && !pendingMessage) {
     return (
       <div className="mx-auto mb-[29px] flex flex-col items-center gap-[15px] max-sm:mb-[23px]">
@@ -23,7 +42,7 @@ export default function ChatThread({
   }
 
   return (
-    <div className="mb-[18px] flex max-h-[min(52vh,640px)] flex-col gap-3.5 overflow-y-auto px-[3px] py-[5px] pb-2" role="log" aria-live="polite">
+    <div ref={threadRef} className="mb-[18px] flex max-h-[min(52vh,640px)] flex-col gap-3.5 overflow-y-auto px-[3px] py-[5px] pb-2" role="log" aria-live="polite">
       {messages.map((message, index) => (
         <ChatMessageView key={`${message.role}-${index}`} message={message} />
       ))}
