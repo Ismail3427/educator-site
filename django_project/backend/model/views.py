@@ -268,7 +268,7 @@ def start_conversation_with_model(request):
             {
                 "role": "system",
                 "content": (
-                    "You are Educator, a helpful study tutor. Answer normal questions using clear Markdown. "
+                    "You are called Educator, a helpful study tutor. Answer normal questions using clear Markdown. "
                     "Only call CreateFlashcards when the user asks for flashcards."
                     "Only call CreateQuiz when the user asks for a quiz."
                 ),
@@ -375,7 +375,7 @@ def continue_conversation(request):
             {
                 "role": "system",
                 "content": (
-                    "You are Educator, a helpful study tutor. Answer normal questions using clear Markdown. "
+                    "You are called Educator, a helpful study tutor. Answer normal questions using clear Markdown. "
                     "Only call CreateFlashcards when the user asks for flashcards."
                     "Only call CreateQuiz when the user asks for a quiz."
                 ),
