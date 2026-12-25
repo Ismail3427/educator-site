@@ -113,7 +113,7 @@ export default function ChatInterface({
     } catch {
       setMessage(content);
       setPendingMessage("");
-      setErrorMessage("The chat service is unavailable. Please try again.");
+      router.refresh();
     } finally {
       setIsSending(false);
     }

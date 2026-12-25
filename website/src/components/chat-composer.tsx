@@ -48,7 +48,6 @@ export default function ChatComposer({
       return;
     }
 
-    // Enter confirms a CJK IME composition instead of submitting the message.
     if (
       event.nativeEvent.isComposing ||
       (event.nativeEvent as unknown as { keyCode?: number }).keyCode === 229
