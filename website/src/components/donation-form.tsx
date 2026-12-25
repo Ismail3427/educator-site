@@ -4,7 +4,13 @@ import { useState } from "react";
 import { ArrowRight, Heart, LockKeyhole } from "lucide-react";
 import { createStripeSession } from "../actions/stripe-actions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 const donationAmounts = [500, 1000, 2500];
@@ -72,7 +78,9 @@ export default function DonationForm() {
           }}
         >
           <fieldset className="flex flex-col gap-2.5">
-            <legend className="mb-2 text-sm font-medium">Choose an amount</legend>
+            <legend className="mb-2 text-sm font-medium">
+              Choose an amount
+            </legend>
             <div className="grid grid-cols-4 gap-2">
               {donationAmounts.map((amount) => (
                 <Button
@@ -141,7 +149,9 @@ export default function DonationForm() {
             disabled={isSubmitting}
             type="submit"
           >
-            {isSubmitting ? "Opening secure checkout..." : "Continue to checkout"}
+            {isSubmitting
+              ? "Opening secure checkout..."
+              : "Continue to checkout"}
             {!isSubmitting ? <ArrowRight className="size-4" /> : null}
           </Button>
 

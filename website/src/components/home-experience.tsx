@@ -36,9 +36,5 @@ export default function HomeExperience() {
     return <HomeLoading />;
   }
 
-  return session ? (
-    <SignedInHome name={session.user.name} />
-  ) : (
-    <LandingPage />
-  );
+  return session ? <SignedInHome name={session.user.name} /> : <LandingPage />;
 }

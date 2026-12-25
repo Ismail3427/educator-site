@@ -10,7 +10,8 @@ import StudyGuideList from "../../components/study-guide-list";
 
 export const metadata: Metadata = {
   title: "Study guides",
-  description: "Open a study guide for a structured review of what you've learned.",
+  description:
+    "Open a study guide for a structured review of what you've learned.",
 };
 
 async function StudyGuidesContent() {

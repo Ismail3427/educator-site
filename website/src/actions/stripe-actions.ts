@@ -22,7 +22,10 @@ export async function createStripeSession(
   let origin: string;
   try {
     const parsedAppUrl = new URL(appUrl);
-    if (parsedAppUrl.protocol !== "http:" && parsedAppUrl.protocol !== "https:") {
+    if (
+      parsedAppUrl.protocol !== "http:" &&
+      parsedAppUrl.protocol !== "https:"
+    ) {
       return { error: "BETTER_AUTH_URL must use HTTP or HTTPS." };
     }
     origin = parsedAppUrl.origin;
@@ -52,7 +55,9 @@ export async function createStripeSession(
     });
 
     if (!session.url) {
-      return { error: "Stripe did not return a checkout URL. Please try again." };
+      return {
+        error: "Stripe did not return a checkout URL. Please try again.",
+      };
     }
 
     return { url: session.url };

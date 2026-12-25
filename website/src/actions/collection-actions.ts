@@ -101,10 +101,7 @@ export async function getFlashcardDecks(): Promise<ActionResult> {
       return { ok: false, error: result.error };
     }
 
-    if (
-      !Array.isArray(result.decks) ||
-      !result.decks.every(isFlashcardDeck)
-    ) {
+    if (!Array.isArray(result.decks) || !result.decks.every(isFlashcardDeck)) {
       return {
         ok: false,
         error: "Django returned an invalid flashcard decks response.",

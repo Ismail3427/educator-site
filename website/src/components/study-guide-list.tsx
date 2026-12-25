@@ -11,11 +11,7 @@ import { Card } from "@/components/ui/card";
 import type { StudyGuide } from "../lib/chat-types";
 import { StudyGuideContent } from "./study-guide-view";
 
-export default function StudyGuideList({
-  guides,
-}: {
-  guides: StudyGuide[];
-}) {
+export default function StudyGuideList({ guides }: { guides: StudyGuide[] }) {
   return (
     <section aria-label="Your study guides" className="flex flex-col gap-3">
       <p className="px-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">

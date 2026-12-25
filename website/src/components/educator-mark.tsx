@@ -1,11 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-export default function EducatorMark({
-  className,
-}: {
-  className?: string;
-}) {
+export default function EducatorMark({ className }: { className?: string }) {
   return (
     <Image
       src="/educator-logo.png"

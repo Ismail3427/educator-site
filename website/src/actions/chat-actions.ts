@@ -61,7 +61,8 @@ export async function sendChatMessage(
       return { ok: false, error: "Django returned an invalid quiz response." };
     }
 
-    const guide = result.guide == null ? null : normalizeStudyGuide(result.guide);
+    const guide =
+      result.guide == null ? null : normalizeStudyGuide(result.guide);
     if (result.guide != null && !guide) {
       return {
         ok: false,

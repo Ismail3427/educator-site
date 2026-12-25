@@ -6,7 +6,9 @@ import type {
   StudyGuide,
 } from "./chat-types";
 
-export function isConversationSummary(value: unknown): value is ConversationSummary {
+export function isConversationSummary(
+  value: unknown,
+): value is ConversationSummary {
   return (
     value !== null &&
     typeof value === "object" &&
@@ -64,7 +66,9 @@ export function normalizeQuiz(value: unknown): Quiz | null {
 
   const answers = Array.isArray(raw.answers)
     ? raw.answers.filter(
-        (answer): answer is {
+        (
+          answer,
+        ): answer is {
           id: string;
           answer: string;
           question: string;
@@ -157,7 +161,11 @@ export function isConversationMessage(
     "content" in value &&
     typeof value.content === "string" &&
     (!("deck" in value) || isFlashcardDeck(value.deck)) &&
-    (!("quiz" in value) || value.quiz == null || normalizeQuiz(value.quiz) !== null) &&
-    (!("guide" in value) || value.guide == null || normalizeStudyGuide(value.guide) !== null)
+    (!("quiz" in value) ||
+      value.quiz == null ||
+      normalizeQuiz(value.quiz) !== null) &&
+    (!("guide" in value) ||
+      value.guide == null ||
+      normalizeStudyGuide(value.guide) !== null)
   );
 }

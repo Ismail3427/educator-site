@@ -39,7 +39,9 @@ export default function MiniQuiz({
         {quiz.questions.map((question, index) => {
           const hasAnswered = Object.hasOwn(answers, question.id);
           const selectedAnswer = answers[question.id];
-          const correctAnswer = question.answers?.find((answer) => answer.correct);
+          const correctAnswer = question.answers?.find(
+            (answer) => answer.correct,
+          );
           const isCorrect =
             hasAnswered &&
             (question.answers

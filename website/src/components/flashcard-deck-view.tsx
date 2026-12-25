@@ -6,13 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { Flashcard, FlashcardDeck } from "../lib/chat-types";
 
-function FlashcardView({
-  card,
-  index,
-}: {
-  card: Flashcard;
-  index: number;
-}) {
+function FlashcardView({ card, index }: { card: Flashcard; index: number }) {
   const [showAnswer, setShowAnswer] = useState(false);
 
   return (

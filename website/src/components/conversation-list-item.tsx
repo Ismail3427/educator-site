@@ -3,11 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import {
-  ArrowUpRightIcon,
-  MessagesSquareIcon,
-  PencilIcon,
-} from "lucide-react";
+import { ArrowUpRightIcon, MessagesSquareIcon, PencilIcon } from "lucide-react";
 import { renameConversation } from "../actions/collection-actions";
 import type { ConversationSummary } from "../lib/chat-types";
 import { Button } from "@/components/ui/button";

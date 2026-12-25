@@ -1,17 +1,9 @@
 import Link from "next/link";
 import { TriangleAlertIcon } from "lucide-react";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 
-export default function CollectionErrorState({
-  message,
-}: {
-  message: string;
-}) {
+export default function CollectionErrorState({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-start gap-3">
       <Alert

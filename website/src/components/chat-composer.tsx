@@ -78,7 +78,9 @@ export default function ChatComposer({
           onChange={(event) => onMessageChange(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={
-            isSignedIn ? "Ask Educator anything…" : "Sign in to message Educator"
+            isSignedIn
+              ? "Ask Educator anything…"
+              : "Sign in to message Educator"
           }
           ref={messageInputRef}
           rows={1}

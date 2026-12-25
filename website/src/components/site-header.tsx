@@ -232,10 +232,7 @@ export default function SiteHeader() {
                       Log out
                     </Button>
                     {logoutError ? (
-                      <p
-                        className="mt-2 text-xs text-destructive"
-                        role="alert"
-                      >
+                      <p className="mt-2 text-xs text-destructive" role="alert">
                         {logoutError}
                       </p>
                     ) : null}

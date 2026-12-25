@@ -4,7 +4,8 @@ import SignInForm from "../../components/signin-form";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to your Educator account and pick up where you left off.",
+  description:
+    "Sign in to your Educator account and pick up where you left off.",
 };
 
 export default function SignInPage() {

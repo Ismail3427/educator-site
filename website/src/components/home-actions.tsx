@@ -35,10 +35,7 @@ export default function HomeActions() {
         </div>
       </div>
 
-      <nav
-        aria-label="Educator library"
-        className="grid gap-3 sm:grid-cols-2"
-      >
+      <nav aria-label="Educator library" className="grid gap-3 sm:grid-cols-2">
         {libraryNavItems.map(({ href, label, icon: Icon }) => (
           <Link
             key={href}

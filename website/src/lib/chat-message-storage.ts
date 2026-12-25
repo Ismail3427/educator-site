@@ -68,7 +68,7 @@ function isQuiz(value: unknown): value is Quiz {
                 typeof answer.answer === "string" &&
                 "correct" in answer &&
                 typeof answer.correct === "boolean",
-            )))
+            ))),
     )
   );
 }
