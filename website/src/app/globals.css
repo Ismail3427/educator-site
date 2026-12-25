@@ -190,8 +190,37 @@
   animation: study-rise 0.55s cubic-bezier(0.22, 0.7, 0.2, 1) both;
 }
 
+/* Seamless horizontal marquee for the class questions band. */
+@keyframes class-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility marquee-track {
+  animation: class-marquee-scroll 46s linear infinite;
+}
+
+@utility marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--foreground) 5%,
+    var(--foreground) 95%,
+    transparent
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .rise-in {
+  .rise-in,
+  .marquee-track {
     animation: none;
+  }
+
+  .marquee-mask {
+    mask-image: none;
   }
 }
