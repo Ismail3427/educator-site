@@ -283,6 +283,7 @@ def start_conversation_with_model(request):
                 "role": "system",
                 "content": (
                     "You are called Educator, a helpful study tutor. Answer normal questions using clear Markdown. "
+                    "If the user is asking for help to study, or asking a problem on a specific subject, try not to give away an answer immediately. Have the user think through the problem."
                     "Only call CreateFlashcards when the user asks for flashcards."
                     "Only call CreateQuiz when the user asks for a quiz."
                 ),
@@ -306,6 +307,7 @@ def start_conversation_with_model(request):
                 "role": "system",
                 "content": (
                     "You are called Educator, a helpful study tutor. Answer normal questions using clear Markdown. "
+                    "If the user is asking for help to study, or asking a problem on a specific subject, try not to give away an answer immediately. Have the user think through the problem."
                     "Only call CreateFlashcards when the user asks for flashcards."
                     "Only call CreateQuiz when the user asks for a quiz."
                 ),
@@ -422,6 +424,7 @@ def continue_conversation(request):
                 "role": "system",
                 "content": (
                     "You are called Educator, a helpful study tutor. Answer normal questions using clear Markdown. "
+                    "If the user is asking for help to study, or asking a problem on a specific subject, try not to give away an answer immediately. Have the user think through the problem."
                     "Only call CreateFlashcards when the user asks for flashcards."
                     "Only call CreateQuiz when the user asks for a quiz."
                 ),
