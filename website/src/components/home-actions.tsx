@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowUpRightIcon,
-  BookOpenIcon,
-  ChatBubbleLeftRightIcon,
-  RectangleStackIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
-import { buttonVariants } from "@/components/ui/button";
+import { ArrowUpRightIcon } from "lucide-react";
+import { libraryNavItems } from "@/lib/nav-items";
 import { authClient } from "../lib/auth-client";
+
+const libraryDescriptions: Record<string, string> = {
+  "/conversations": "Pick up where you left off.",
+  "/guides": "Structured reviews to revisit.",
+  "/flashcards": "Cards to test yourself.",
+  "/quizzes": "Quick knowledge checks.",
+};
 
 export default function HomeActions() {
   const { data: session, isPending } = authClient.useSession();
@@ -19,86 +20,52 @@ export default function HomeActions() {
   }
 
   return (
-    <nav
-      className="mt-3.5 grid grid-cols-4 gap-[11px] max-lg:grid-cols-2 max-sm:grid-cols-1 max-sm:gap-[9px]"
-      aria-label="Educator tools"
-    >
-      <Link
-        className={buttonVariants({
-          variant: "outline",
-          className:
-            "h-auto min-h-[59px] w-full justify-start gap-2.5 rounded-[15px] border-border bg-card/80 px-3.5 text-left text-[11px] shadow-sm transition hover:-translate-y-0.5 hover:bg-card hover:shadow-md no-underline",
-        })}
-        href="/conversations"
+    <section className="mt-14" aria-labelledby="library-heading">
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <div>
+          <h2
+            id="library-heading"
+            className="text-sm font-medium tracking-[-0.01em] text-foreground"
+          >
+            Your library
+          </h2>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">
+            Everything Educator has helped you keep.
+          </p>
+        </div>
+      </div>
+
+      <nav
+        aria-label="Educator library"
+        className="grid gap-3 sm:grid-cols-2"
       >
-        <span
-          className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-accent/10 text-accent-strong"
-          aria-hidden="true"
-        >
-          <ChatBubbleLeftRightIcon className="size-[19px]" />
-        </span>
-        <span>View conversations</span>
-        <span className="ml-auto text-muted" aria-hidden="true">
-          <ArrowUpRightIcon className="size-4" />
-        </span>
-      </Link>
-      <Link
-        className={buttonVariants({
-          variant: "outline",
-          className:
-            "h-auto min-h-[59px] w-full justify-start gap-2.5 rounded-[15px] border-border bg-card/80 px-3.5 text-left text-[11px] shadow-sm transition hover:-translate-y-0.5 hover:bg-card hover:shadow-md no-underline",
-        })}
-        href="/guides"
-      >
-        <span
-          className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-primary/10 text-primary"
-          aria-hidden="true"
-        >
-          <BookOpenIcon className="size-[19px]" />
-        </span>
-        <span>View study guides</span>
-        <span className="ml-auto text-muted" aria-hidden="true">
-          <ArrowUpRightIcon className="size-4" />
-        </span>
-      </Link>
-      <Link
-        className={buttonVariants({
-          variant: "outline",
-          className:
-            "h-auto min-h-[59px] w-full justify-start gap-2.5 rounded-[15px] border-border bg-card/80 px-3.5 text-left text-[11px] shadow-sm transition hover:-translate-y-0.5 hover:bg-card hover:shadow-md no-underline",
-        })}
-        href="/flashcards"
-      >
-        <span
-          className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-[#f3f0e5] text-[#867342]"
-          aria-hidden="true"
-        >
-          <RectangleStackIcon className="size-[19px]" />
-        </span>
-        <span>View flashcards</span>
-        <span className="ml-auto text-muted" aria-hidden="true">
-          <ArrowUpRightIcon className="size-4" />
-        </span>
-      </Link>
-      <Link
-        className={buttonVariants({
-          variant: "outline",
-          className:
-            "h-auto min-h-[59px] w-full justify-start gap-2.5 rounded-[15px] border-border bg-card/80 px-3.5 text-left text-[11px] shadow-sm transition hover:-translate-y-0.5 hover:bg-card hover:shadow-md no-underline",
-        })}
-        href="/quizzes"
-      >
-        <span
-          className="grid size-[34px] shrink-0 place-items-center rounded-[11px] bg-[#f3edf4] text-[#765982]"
-          aria-hidden="true"
-        >
-          <SparklesIcon className="size-[19px]" />
-        </span>
-        <span>View mini-quizzes</span>
-        <span className="ml-auto text-muted" aria-hidden="true">
-          <ArrowUpRightIcon className="size-4" />
-        </span>
-      </Link>
-    </nav>
+        {libraryNavItems.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex items-center gap-3 rounded-xl bg-card p-4 ring-1 ring-border transition hover:shadow-sm hover:ring-foreground/20"
+          >
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-primary"
+              aria-hidden="true"
+            >
+              <Icon className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-foreground">
+                {label}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {libraryDescriptions[href]}
+              </span>
+            </span>
+            <ArrowUpRightIcon
+              className="size-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+              aria-hidden="true"
+            />
+          </Link>
+        ))}
+      </nav>
+    </section>
   );
 }

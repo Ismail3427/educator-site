@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
+import AuthShell from "../../components/auth-shell";
 import SignInForm from "../../components/signin-form";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to your Educator account and pick up where you left off.",
+};
 
 export default function SignInPage() {
   return (
-    <main className="grid w-full flex-1 place-items-center py-12">
+    <AuthShell>
       <SignInForm />
-    </main>
+    </AuthShell>
   );
 }

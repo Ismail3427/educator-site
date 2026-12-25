@@ -9,17 +9,17 @@ export default function ConversationList({
 }: {
   conversations: ConversationSummary[];
 }) {
-  const [editingConversationId, setEditingConversationId] = useState<string | null>(
-    null,
-  );
+  const [editingConversationId, setEditingConversationId] = useState<
+    string | null
+  >(null);
 
   return (
-    <section aria-label="Your conversations">
-      <p className="mb-2.5 ml-0.5 text-[11px] font-medium text-slate-500">
+    <section aria-label="Your conversations" className="flex flex-col gap-3">
+      <p className="px-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
         {conversations.length}{" "}
         {conversations.length === 1 ? "conversation" : "conversations"}
       </p>
-      <ul className="m-0 flex list-none flex-col gap-[9px] p-0">
+      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
         {conversations.map((conversation) => (
           <ConversationListItem
             conversation={conversation}

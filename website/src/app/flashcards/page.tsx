@@ -1,10 +1,17 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { RectangleStackIcon } from "@heroicons/react/24/outline";
+import { LayersIcon } from "lucide-react";
 import { getFlashcardDecks } from "../../actions/collection-actions";
 import CollectionEmptyState from "../../components/collection-empty-state";
 import CollectionErrorState from "../../components/collection-error-state";
+import CollectionLoading from "../../components/collection-loading";
 import CollectionPageHeader from "../../components/collection-page-header";
 import FlashcardDeckList from "../../components/flashcard-deck-list";
+
+export const metadata: Metadata = {
+  title: "Flashcard decks",
+  description: "Review and practice what you've learned with flashcard decks.",
+};
 
 async function FlashcardsContent() {
   const result = await getFlashcardDecks();
@@ -23,7 +30,7 @@ async function FlashcardsContent() {
       <CollectionEmptyState
         actionLabel="Ask Educator"
         description="Ask Educator to create flashcards and your decks will appear here."
-        icon={<RectangleStackIcon />}
+        icon={<LayersIcon />}
         title="No flashcard decks yet"
       />
     );
@@ -34,21 +41,18 @@ async function FlashcardsContent() {
 
 export default function FlashcardsPage() {
   return (
-    <main className="mx-auto w-full max-w-[820px] flex-1 py-12 pb-16 max-sm:py-[34px] max-sm:pb-12">
+    <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-24 pt-8 sm:px-8 sm:pt-10">
       <CollectionPageHeader
-        description="Review and practice what you&apos;ve learned."
+        description="Review and practice what you've learned."
         title="Flashcard decks"
       />
-
-      <Suspense
-        fallback={
-          <p className="m-0 py-[18px] text-xs text-muted" role="status">
-            Loading your flashcards...
-          </p>
-        }
-      >
-        <FlashcardsContent />
-      </Suspense>
+      <div className="mt-8">
+        <Suspense
+          fallback={<CollectionLoading label="Loading your flashcards" />}
+        >
+          <FlashcardsContent />
+        </Suspense>
+      </div>
     </main>
   );
 }

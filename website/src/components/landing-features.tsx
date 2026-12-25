@@ -1,48 +1,74 @@
-import { ChatBubbleLeftRightIcon, RectangleStackIcon, SparklesIcon } from "@heroicons/react/24/outline";
-import { Card } from "@/components/ui/card";
+import {
+  BookOpenTextIcon,
+  LayersIcon,
+  ListChecksIcon,
+  MessageSquareTextIcon,
+} from "lucide-react";
 
 const learningFeatures = [
   {
-    icon: ChatBubbleLeftRightIcon,
-    title: "Explore any question",
+    icon: MessageSquareTextIcon,
+    title: "Clear explanations",
     description:
-      "Get clear explanations and follow the thread with more questions.",
-    iconClass: "bg-accent/10 text-accent",
+      "Ask anything in plain language and follow up until it actually clicks.",
   },
   {
-    icon: RectangleStackIcon,
-    title: "Make learning stick",
-    description: "Turn useful ideas into flashcards you can review anytime.",
-    iconClass: "bg-[#f3f0e5] text-[#867342]",
+    icon: BookOpenTextIcon,
+    title: "Study guides",
+    description:
+      "Turn a conversation into a structured review you can come back to.",
   },
   {
-    icon: SparklesIcon,
-    title: "Check your understanding",
+    icon: LayersIcon,
+    title: "Flashcard decks",
     description:
-      "Practice what you learned with quick, interactive mini-quizzes.",
-    iconClass: "bg-[#f3edf4] text-[#765982]",
+      "Condense the essentials into cards and test yourself whenever you like.",
+  },
+  {
+    icon: ListChecksIcon,
+    title: "Mini-quizzes",
+    description:
+      "Check what stuck with quick, low-stakes questions and instant feedback.",
   },
 ];
 
 export default function LandingFeatures() {
   return (
-    <section className="mt-[clamp(20px,3vw,38px)] border-t border-slate-700/10 pt-[27px] max-sm:mt-[22px] max-sm:pt-5" aria-label="Ways to learn with Educator">
-      <div className="mb-[17px]">
-        <p className="mb-[7px] text-[8px] font-bold tracking-[1.25px] text-slate-400">MADE FOR HOW YOU LEARN</p>
-        <h2 className="m-0 text-[17px] font-medium tracking-[-0.45px] text-[#2d4449] max-sm:text-base">More than answers. A little momentum.</h2>
-      </div>
-      <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1 max-sm:gap-2">
-        {learningFeatures.map(
-          ({ icon: Icon, title, description, iconClass }) => (
-          <Card className="min-h-[115px] gap-0 rounded-[15px] border-border/70 bg-card/70 p-[15px] shadow-sm max-sm:grid max-sm:min-h-0 max-sm:grid-cols-[32px_1fr] max-sm:gap-x-2.5 max-sm:p-3" key={title}>
-            <span className={`mb-2.5 grid size-[30px] place-items-center rounded-[10px] [&_svg]:size-[17px] max-sm:row-span-2 max-sm:mb-0 ${iconClass}`}>
-              <Icon aria-hidden="true" />
-            </span>
-            <h3 className="m-0 text-[11px] font-semibold text-[#344a4f]">{title}</h3>
-            <p className="mt-[5px] max-w-[280px] text-[10px] leading-relaxed text-slate-500 max-sm:mt-[3px]">{description}</p>
-          </Card>
-          ),
-        )}
+    <section
+      id="features"
+      aria-labelledby="features-heading"
+      className="mx-auto w-full max-w-6xl px-5 sm:px-8"
+    >
+      <div className="border-t border-border pt-16 sm:pt-20">
+        <div className="max-w-2xl">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
+            Built for how you learn
+          </p>
+          <h2
+            id="features-heading"
+            className="mt-3 text-balance text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl"
+          >
+            More than answers. A study system.
+          </h2>
+          <p className="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground">
+            Every conversation can become something you keep — a study guide, a
+            deck of cards, or a quick quiz. All of it is free, forever.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-border ring-1 ring-border sm:grid-cols-2 lg:grid-cols-4">
+          {learningFeatures.map(({ icon: Icon, title, description }) => (
+            <article key={title} className="bg-card p-6 sm:p-7">
+              <Icon className="size-5 text-primary" aria-hidden="true" />
+              <h3 className="mt-5 text-[15px] font-medium tracking-[-0.01em] text-foreground">
+                {title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {description}
+              </p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
