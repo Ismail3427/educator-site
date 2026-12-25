@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { PauseIcon, PlayIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 const classQuestions = [
   {
@@ -47,13 +50,17 @@ function QuestionCard({
   question,
 }: (typeof classQuestions)[number]) {
   return (
-    <li className="flex w-[19rem] shrink-0 flex-col rounded-2xl bg-background p-5 ring-1 ring-border sm:w-[22rem] sm:p-6">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
-        {subject}
-      </span>
-      <p className="mt-3 text-pretty font-serif text-[19px] font-medium leading-snug tracking-[-0.01em] text-foreground">
-        &ldquo;{question}&rdquo;
-      </p>
+    <li className="w-[19rem] shrink-0 sm:w-[22rem]">
+      <Card className="h-full">
+        <CardHeader>
+          <Badge variant="secondary">{subject}</Badge>
+        </CardHeader>
+        <CardContent>
+          <p className="text-pretty font-serif text-[19px] font-medium leading-snug tracking-[-0.01em] text-foreground">
+            &ldquo;{question}&rdquo;
+          </p>
+        </CardContent>
+      </Card>
     </li>
   );
 }
@@ -66,7 +73,7 @@ export default function LandingSubjects() {
   return (
     <section
       aria-labelledby="class-questions-heading"
-      className="border-y border-border bg-card py-7 sm:py-9"
+      className="border-y border-border py-7 sm:py-9"
     >
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <div>
@@ -80,19 +87,21 @@ export default function LandingSubjects() {
             Example questions students bring to Educator.
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
+          className="rounded-full"
           onClick={() => setUserPaused((value) => !value)}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[12px] font-medium text-muted-foreground transition hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {userPaused ? (
-            <PlayIcon className="size-3.5" aria-hidden="true" />
+            <PlayIcon data-icon="inline-start" aria-hidden="true" />
           ) : (
-            <PauseIcon className="size-3.5" aria-hidden="true" />
+            <PauseIcon data-icon="inline-start" aria-hidden="true" />
           )}
           {userPaused ? "Resume" : "Pause"}
           <span className="sr-only"> scrolling class questions</span>
-        </button>
+        </Button>
       </div>
 
       <div
