@@ -2,28 +2,28 @@ import type { ReactNode } from "react";
 import {
   BookOpenTextIcon,
   LayersIcon,
-  MessageSquareTextIcon,
+  PencilLineIcon,
 } from "lucide-react";
 import EducatorLogo from "./educator-logo";
 
 const highlights = [
   {
-    icon: MessageSquareTextIcon,
-    title: "Ask in plain language",
+    icon: PencilLineIcon,
+    title: "Homework help, step by step",
     description:
-      "Get clear explanations and follow up until the idea makes sense.",
+      "Get a clear explanation you can follow, then ask follow-up questions until it clicks.",
   },
   {
     icon: BookOpenTextIcon,
-    title: "Keep what matters",
+    title: "Revision that's ready to use",
     description:
-      "Save study guides, flashcard decks, and mini-quizzes to your library.",
+      "Turn any topic into study guides, flashcard decks, and practice quizzes.",
   },
   {
     icon: LayersIcon,
-    title: "Come back anytime",
+    title: "Everything in one library",
     description:
-      "Every conversation stays here, ready when your next revision starts.",
+      "Conversations, guides, cards, and quizzes wait for you when test week arrives.",
   },
 ];
 
@@ -33,12 +33,14 @@ export default function AuthShell({ children }: { children: ReactNode }) {
       <section className="hidden lg:flex lg:flex-col lg:gap-9">
         <div>
           <EducatorLogo className="h-14 w-auto" priority />
-          <h2 className="mt-6 max-w-md text-balance text-[clamp(2rem,3.6vw,2.9rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-foreground">
-            A calmer way to understand hard things.
+          <h2 className="mt-6 max-w-md text-balance font-serif text-[clamp(2rem,3.6vw,2.9rem)] font-semibold leading-[1.04] tracking-[-0.025em] text-foreground">
+            Study help that{" "}
+            <span className="marker-swipe inline-block">shows its work.</span>
           </h2>
           <p className="mt-4 max-w-sm text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            Ask a question, follow the thread, and keep what matters as study
-            guides, flashcards, and quick quizzes — free, with no paid plan.
+            Sign in to ask questions, work through tough topics, and keep study
+            guides, flashcards, and quizzes in one place — free for students,
+            with no paid plan.
           </p>
         </div>
         <ul className="flex max-w-md flex-col">
@@ -48,7 +50,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
               className="flex items-start gap-3 border-t border-border py-4"
             >
               <span
-                className="grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-primary"
+                className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"
                 aria-hidden="true"
               >
                 <Icon className="size-4" />

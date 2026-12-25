@@ -5,6 +5,8 @@ import EducatorLogo from "./educator-logo";
 import LandingFeatures from "./landing-features";
 import LandingHero from "./landing-hero";
 import LandingSteps from "./landing-steps";
+import LandingStudyKit from "./landing-study-kit";
+import LandingSubjects from "./landing-subjects";
 
 export default function LandingPage() {
   const year = new Date().getFullYear();
@@ -12,28 +14,31 @@ export default function LandingPage() {
   return (
     <main className="flex flex-1 flex-col">
       <LandingHero />
+      <LandingSubjects />
       <LandingFeatures />
+      <LandingStudyKit />
       <LandingSteps />
 
       <section
         aria-labelledby="cta-heading"
-        className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8 sm:pb-20"
+        className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24"
       >
         <div className="rounded-3xl bg-primary px-7 py-12 text-primary-foreground sm:px-12 sm:py-16 lg:flex lg:items-center lg:justify-between lg:gap-12">
           <div className="max-w-xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary-foreground/65">
-              Free forever
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/65">
+              Free forever for students
             </p>
             <h2
               id="cta-heading"
-              className="mt-3 text-balance text-3xl font-semibold tracking-[-0.035em] sm:text-4xl"
+              className="mt-3 text-balance font-serif text-[clamp(2rem,4.5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.025em]"
             >
-              Your next study session starts with a question.
+              Bring your{" "}
+              <span className="marker-swipe inline-block">toughest question.</span>
             </h2>
             <p className="mt-4 max-w-lg text-pretty text-[15px] leading-relaxed text-primary-foreground/75">
-              Create your free account and ask Educator something you&apos;ve
-              been meaning to understand. Study guides, flashcards, and quizzes
-              are yours to keep — there is no paid plan.
+              Create a free account and ask Educator something you&apos;ve been
+              stuck on. Homework help, study guides, flashcards, and practice
+              quizzes are yours to keep — there is no paid plan.
             </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3 lg:mt-0 lg:shrink-0">
@@ -45,7 +50,7 @@ export default function LandingPage() {
                   "rounded-full bg-primary-foreground text-primary hover:bg-primary-foreground/90",
               })}
             >
-              Start learning for free
+              Start studying free
               <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
             </Link>
             <Link
@@ -68,10 +73,10 @@ export default function LandingPage() {
           <div className="flex items-center gap-3">
             <EducatorLogo className="h-10 w-auto" />
             <span className="text-sm text-muted-foreground">
-              A calmer way to study. Free forever.
+              The AI study companion for students. Free forever.
             </span>
           </div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
             © {year} Educator
           </p>
         </div>
