@@ -81,7 +81,7 @@ export default function SiteHeader() {
           </span>
         </div>
 
-        {!isPending && session ? (
+        {/* {!isPending && session ? (
           <nav
             aria-label="Primary"
             className="hidden items-center gap-0.5 md:flex"
@@ -90,7 +90,7 @@ export default function SiteHeader() {
               <SiteNavLinks variant="desktop" />
             </Suspense>
           </nav>
-        ) : null}
+        ) : null} */}
 
         <div className="flex items-center gap-2">
           <Link
@@ -201,7 +201,7 @@ export default function SiteHeader() {
                       Jump back into your study space.
                     </SheetDescription>
                   </SheetHeader>
-                  <nav
+                  {/* <nav
                     aria-label="Mobile"
                     className="flex flex-1 flex-col gap-1 p-3"
                   >
@@ -213,7 +213,7 @@ export default function SiteHeader() {
                         onNavigate={() => setMobileMenuOpen(false)}
                       />
                     </Suspense>
-                  </nav>
+                  </nav> */}
                   <div className="border-t border-border p-4">
                     <div className="mb-3 flex items-center gap-2.5">
                       <Avatar className="size-8">
