@@ -27,7 +27,7 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 JWT_SECRET = os.getenv("JWT_SECRET")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = False if os.getenv("DEBUG") == "no" else True
 
 ALLOWED_HOSTS = [
     "localhost",
