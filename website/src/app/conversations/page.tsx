@@ -1,28 +1,10 @@
 import { Suspense } from "react";
+import { ChatBubbleLeftRightIcon } from "@heroicons/react/24/outline";
 import { getConversations } from "../../actions/collection-actions";
 import CollectionEmptyState from "../../components/collection-empty-state";
 import CollectionErrorState from "../../components/collection-error-state";
 import CollectionPageHeader from "../../components/collection-page-header";
 import ConversationList from "../../components/conversation-list";
-
-function ConversationIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M5 6.5h14v10H9l-4 3v-13Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.5 10h7M8.5 13h4"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 async function ConversationsContent() {
   const result = await getConversations();
@@ -38,7 +20,7 @@ async function ConversationsContent() {
         <CollectionEmptyState
           actionLabel="Start a conversation"
           description="Your chats with Educator will appear here."
-          icon={<ConversationIcon />}
+          icon={<ChatBubbleLeftRightIcon />}
           title="No conversations yet"
         />
       ) : (

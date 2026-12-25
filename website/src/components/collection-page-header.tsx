@@ -1,18 +1,6 @@
 import Link from "next/link";
-
-function BackArrowIcon() {
-  return (
-    <svg className="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="m9.5 3.5-5 4.5 5 4.5M5 8h7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function CollectionPageHeader({
   title,
@@ -23,8 +11,15 @@ export default function CollectionPageHeader({
 }) {
   return (
     <>
-      <Link className="inline-flex items-center gap-[7px] text-xs font-semibold text-slate-600 no-underline transition hover:text-accent-strong focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent/30" href="/">
-        <BackArrowIcon />
+      <Link
+        className={buttonVariants({
+          variant: "ghost",
+          size: "sm",
+          className: "-ml-2 w-fit text-muted-foreground hover:text-primary no-underline",
+        })}
+        href="/"
+      >
+        <ArrowLeftIcon className="size-4" aria-hidden="true" />
         Back to chat
       </Link>
       <header className="my-9 mb-7 mt-9 max-sm:mb-[23px] max-sm:mt-[30px]">

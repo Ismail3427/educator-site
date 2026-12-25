@@ -52,3 +52,10 @@ class Answer(models.Model):
     answer = models.CharField()
     question = models.ForeignKey(to=Question, on_delete=models.CASCADE)
     correct = models.BooleanField()
+
+
+class StudyGuide(models.Model):
+    id = models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True)
+    guide = models.CharField()
+    topic = models.CharField()
+    user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)

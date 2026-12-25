@@ -25,6 +25,14 @@ class CreateConversationName(BaseModel):
     )
 
 
+class CreateStudyGuide(BaseModel):
+    """Call this tool ONLY when the user asks to generate, create, or make a study guide"""
+
+    topic: str = Field("The subject that the study guide will cover")
+    description: str = Field("A breif description of what the study guide is about")
+    guide: str = Field("The full study guide, detailed, and in markdown format")
+
+
 class FlashcardSchema(BaseModel):
     front: str = Field(description="Question or prompt on the front of the card.")
     back: str = Field(description="Concise answer on the back of the card.")
@@ -63,6 +71,7 @@ TOOLS = [
     openai.pydantic_function_tool(CreateFlashcards),
     openai.pydantic_function_tool(CreateQuiz),
     openai.pydantic_function_tool(CreateConversationName),
+    openai.pydantic_function_tool(CreateStudyGuide)
 ]
 
 

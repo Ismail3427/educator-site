@@ -9,10 +9,12 @@ export default function ChatThread({
   messages,
   pendingMessage,
   isSending,
+  showSaveButton = false,
 }: {
   messages: ConversationMessage[];
   pendingMessage: string;
   isSending: boolean;
+  showSaveButton?: boolean;
 }) {
   const threadRef = useRef<HTMLDivElement>(null);
 
@@ -44,7 +46,11 @@ export default function ChatThread({
   return (
     <div ref={threadRef} className="mb-[18px] flex max-h-[min(52vh,640px)] flex-col gap-3.5 overflow-y-auto px-[3px] py-[5px] pb-2" role="log" aria-live="polite">
       {messages.map((message, index) => (
-        <ChatMessageView key={`${message.role}-${index}`} message={message} />
+        <ChatMessageView
+          key={`${message.role}-${index}`}
+          message={message}
+          showSaveButton={showSaveButton}
+        />
       ))}
       {pendingMessage ? (
         <p className="max-w-[82%] self-end rounded-[17px] rounded-br-md bg-gradient-to-br from-[#487b57] to-[#37694a] px-[17px] py-[13px] text-[13px] leading-relaxed text-white shadow-lg break-words">{pendingMessage}</p>

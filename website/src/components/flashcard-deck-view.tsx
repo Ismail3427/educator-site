@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Flashcard, FlashcardDeck } from "../lib/chat-types";
+import { Button } from "@/components/ui/button";
 
 function FlashcardView({
   card,
@@ -13,8 +14,9 @@ function FlashcardView({
   const [showAnswer, setShowAnswer] = useState(false);
 
   return (
-    <button
-      className="flex min-h-[132px] w-full flex-col items-start justify-between gap-3 rounded-xl border border-emerald-950/10 bg-gradient-to-br from-white to-[#f8faf7] p-[15px] text-left text-foreground transition hover:-translate-y-px hover:border-emerald-900/30 hover:bg-[#f6faf5] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30"
+    <Button
+      variant="outline"
+      className="h-auto min-h-[132px] w-full flex-col items-start justify-between gap-3 rounded-xl border-border bg-card p-[15px] text-left text-card-foreground shadow-sm transition hover:-translate-y-px hover:border-primary/30 hover:bg-card hover:shadow-md"
       type="button"
       aria-pressed={showAnswer}
       aria-label={`${showAnswer ? "Show question" : "Reveal answer"} for card ${index + 1}`}
@@ -27,7 +29,7 @@ function FlashcardView({
       <span className="text-[10px] text-muted">
         {showAnswer ? "Click to see question" : "Click to reveal answer"}
       </span>
-    </button>
+    </Button>
   );
 }
 

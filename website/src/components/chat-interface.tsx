@@ -25,11 +25,13 @@ import ChatThread from "./chat-thread";
 type ChatInterfaceProps = {
   conversationId?: string;
   initialMessages?: ConversationMessage[];
+  showSaveMessageButton?: boolean;
 };
 
 export default function ChatInterface({
   conversationId: initialConversationId,
   initialMessages = EMPTY_MESSAGES,
+  showSaveMessageButton = false,
 }: ChatInterfaceProps) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -121,6 +123,7 @@ export default function ChatInterface({
         isSending={isSending}
         messages={messages}
         pendingMessage={pendingMessage}
+        showSaveButton={showSaveMessageButton}
       />
       <ChatComposer
         errorMessage={errorMessage}

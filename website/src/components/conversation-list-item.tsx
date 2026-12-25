@@ -3,55 +3,17 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import {
+  ArrowUpRightIcon,
+  ChatBubbleLeftRightIcon,
+  PencilSquareIcon,
+} from "@heroicons/react/24/outline";
 import { renameConversation } from "../actions/collection-actions";
 import type { ConversationSummary } from "../lib/chat-types";
-
-function ConversationIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M5 6.5h14v10H9l-4 3v-13Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.5 10h7M8.5 13h4"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function OpenArrowIcon() {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M4.5 11.5 11.5 4.5M5 4.5h6.5V11"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function RenameIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="m12.8 4.2 3 3M4 16l3.7-.7L16.3 6.7a1.4 1.4 0 0 0-2-2l-8.6 8.6L5 17Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 function getConversationTitle(conversation: ConversationSummary) {
   const name = conversation.name.trim();
@@ -121,10 +83,12 @@ export default function ConversationListItem({
   if (isEditing) {
     return (
       <li>
-        <div className="flex min-h-[76px] items-start gap-[13px] rounded-2xl border border-emerald-900/20 bg-white/90 p-3.5 shadow-md">
-          <span className="grid size-[42px] shrink-0 place-items-center rounded-[13px] bg-[#e8f0f1] text-accent [&_svg]:size-[22px]" aria-hidden="true">
-            <ConversationIcon />
-          </span>
+        <Card className="flex min-h-[76px] flex-row items-start gap-[13px] rounded-2xl border-primary/20 bg-card/95 p-3.5 shadow-md">
+          <Avatar className="size-[42px] rounded-[13px]">
+            <AvatarFallback className="rounded-[13px] bg-accent/10 text-accent-strong">
+              <ChatBubbleLeftRightIcon className="size-[22px]" aria-hidden="true" />
+            </AvatarFallback>
+          </Avatar>
           <form className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-[9px] max-sm:grid-cols-1" onSubmit={handleRename}>
             <label
               className="sr-only"
@@ -132,9 +96,9 @@ export default function ConversationListItem({
             >
               Conversation name
             </label>
-            <input
+            <Input
               autoFocus
-              className="h-10 w-full min-w-0 rounded-[10px] border border-emerald-950/10 px-[11px] text-xs text-[#2f3d33] outline-none focus:border-accent/60 focus:ring-3 focus:ring-accent/10"
+              className="h-10 w-full min-w-0 rounded-[10px] px-[11px] text-xs"
               disabled={isSaving}
               id={`conversation-name-${conversation.id}`}
               maxLength={120}
@@ -142,21 +106,24 @@ export default function ConversationListItem({
               value={draftName}
             />
             <div className="flex items-center gap-[7px] max-sm:justify-end">
-              <button
-                className="min-h-[38px] rounded-[10px] border border-emerald-950/10 bg-white px-3 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 disabled:cursor-not-allowed disabled:opacity-55"
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-[38px] rounded-[10px] text-[11px]"
                 disabled={isSaving}
                 onClick={cancelRenaming}
                 type="button"
               >
                 Cancel
-              </button>
-              <button
-                className="min-h-[38px] rounded-[10px] border border-accent-strong bg-accent-strong px-3 text-[11px] font-semibold text-white hover:bg-[#244c32] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 disabled:cursor-not-allowed disabled:opacity-55"
+              </Button>
+              <Button
+                size="sm"
+                className="h-[38px] rounded-[10px] text-[11px]"
                 disabled={isSaving || !draftName.trim()}
                 type="submit"
               >
                 {isSaving ? "Saving..." : "Save"}
-              </button>
+            </Button>
             </div>
             {error ? (
               <p className="col-span-full m-0 text-[11px] text-red-700" role="alert">
@@ -164,7 +131,7 @@ export default function ConversationListItem({
               </p>
             ) : null}
           </form>
-        </div>
+        </Card>
       </li>
     );
   }
@@ -172,12 +139,13 @@ export default function ConversationListItem({
   return (
     <li>
       <div className="flex items-center gap-2">
+        <Card className="min-w-0 flex-1 rounded-2xl border-border/70 bg-card/80 p-0 shadow-sm transition hover:-translate-y-px hover:bg-card hover:shadow-md">
         <Link
-          className="flex min-h-[76px] min-w-0 flex-1 items-center gap-3.5 rounded-2xl border border-emerald-950/10 bg-white/80 px-4 py-3 text-inherit no-underline shadow-sm transition hover:-translate-y-px hover:border-emerald-900/25 hover:bg-white hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 max-sm:px-3"
+          className="flex min-h-[76px] w-full items-center gap-3.5 px-4 py-3 text-inherit no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 max-sm:px-3"
           href={`/conversation/${encodeURIComponent(conversation.id)}`}
         >
-          <span className="grid size-[42px] shrink-0 place-items-center rounded-[13px] bg-[#e8f0f1] text-accent [&_svg]:size-[22px]" aria-hidden="true">
-            <ConversationIcon />
+          <span className="grid size-[42px] shrink-0 place-items-center rounded-[13px] bg-accent/10 text-accent-strong" aria-hidden="true">
+            <ChatBubbleLeftRightIcon className="size-[22px]" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#2f3d33]">{title}</span>
@@ -185,18 +153,21 @@ export default function ConversationListItem({
               Continue conversation
             </span>
           </span>
-          <span className="grid size-[30px] shrink-0 place-items-center rounded-[10px] border border-emerald-950/10 text-slate-500 [&_svg]:size-4">
-            <OpenArrowIcon />
+          <span className="grid size-[30px] shrink-0 place-items-center rounded-[10px] border border-border text-muted-foreground">
+            <ArrowUpRightIcon className="size-4" />
           </span>
         </Link>
-        <button
+        </Card>
+        <Button
+          variant="outline"
+          size="icon"
           aria-label={`Rename ${title}`}
-          className="grid size-[42px] shrink-0 place-items-center rounded-[13px] border border-emerald-950/10 bg-white/80 text-slate-500 transition hover:border-emerald-900/25 hover:bg-white hover:text-accent-strong focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 [&_svg]:size-[19px]"
+          className="size-[42px] shrink-0 rounded-[13px] bg-card/80 text-muted-foreground hover:text-accent-strong"
           onClick={startRenaming}
           type="button"
         >
-          <RenameIcon />
-        </button>
+          <PencilSquareIcon className="size-[19px]" />
+        </Button>
       </div>
     </li>
   );

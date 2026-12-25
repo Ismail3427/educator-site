@@ -3,26 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { FormEvent } from "react";
+import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import EducatorMark from "./educator-mark";
-
-function SendIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M3.3 9.9 16.7 3.5l-4.1 13-2.2-5.3-7.1-1.3Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m10.4 11.2 3.1-3.1"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 type ChatComposerProps = {
   message: string;
@@ -64,8 +49,8 @@ export default function ChatComposer({
         <div className="pt-[3px] [&>div]:size-8 [&>div]:rounded-[10px] [&>div]:shadow-none [&_svg]:size-[21px]" aria-hidden="true">
           <EducatorMark />
         </div>
-        <textarea
-          className="min-h-10 max-h-[180px] w-full resize-none overflow-y-auto bg-transparent text-sm leading-relaxed text-foreground outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
+        <Textarea
+          className="min-h-10 max-h-[180px] w-full resize-none overflow-y-auto rounded-none border-0 bg-transparent px-0 py-1 text-sm shadow-none focus-visible:border-0 focus-visible:ring-0"
           disabled={!isSignedIn || isSessionPending || isSending}
           id="chat-message"
           name="message"
@@ -78,6 +63,7 @@ export default function ChatComposer({
           value={message}
         />
       </div>
+      <Separator className="my-2 bg-border/70" />
       <div className="mt-2 flex items-center justify-between pl-11 max-sm:pl-0">
         <span className="text-[10px] text-slate-500">
           {isSessionPending ? (
@@ -98,16 +84,17 @@ export default function ChatComposer({
             </>
           )}
         </span>
-        <button
+        <Button
           aria-label="Send message"
-          className="grid size-[38px] place-items-center rounded-[13px] bg-gradient-to-br from-[#528562] to-[#37694a] text-white shadow-md transition hover:-translate-y-0.5 hover:from-[#447753] hover:to-[#2d603f] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none [&_svg]:size-[19px]"
+          className="size-[38px] rounded-[13px] bg-gradient-to-br from-[#528562] to-[#37694a] p-0 text-white shadow-md transition hover:-translate-y-0.5 hover:from-[#447753] hover:to-[#2d603f] hover:shadow-lg"
+          size="icon"
           disabled={
             !isSignedIn || isSessionPending || isSending || !message.trim()
           }
           type="submit"
         >
-          <SendIcon />
-        </button>
+          <PaperAirplaneIcon className="size-[19px]" />
+        </Button>
       </div>
       {errorMessage ? (
         <p className="mt-2.5 text-xs leading-relaxed text-red-700" role="alert">

@@ -1,77 +1,22 @@
-function ConversationIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M5 6.5h14v10H9l-4 3v-13Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.5 10h7M8.5 13h4"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function FlashcardIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect
-        x="6"
-        y="5"
-        width="13"
-        height="15"
-        rx="2.5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <path
-        d="M9 9h7M9 12h5M4 8v11a2 2 0 0 0 2 2h10"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function QuizIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 3.5 14.4 9l5.6 2-5.6 2L12 18.5 9.6 13 4 11l5.6-2L12 3.5Z"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m18.5 17 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
+import { ChatBubbleLeftRightIcon, RectangleStackIcon, SparklesIcon } from "@heroicons/react/24/outline";
+import { Card } from "@/components/ui/card";
 
 const learningFeatures = [
   {
-    icon: ConversationIcon,
+    icon: ChatBubbleLeftRightIcon,
     title: "Explore any question",
     description:
       "Get clear explanations and follow the thread with more questions.",
     iconClass: "bg-accent/10 text-accent",
   },
   {
-    icon: FlashcardIcon,
+    icon: RectangleStackIcon,
     title: "Make learning stick",
     description: "Turn useful ideas into flashcards you can review anytime.",
     iconClass: "bg-[#f3f0e5] text-[#867342]",
   },
   {
-    icon: QuizIcon,
+    icon: SparklesIcon,
     title: "Check your understanding",
     description:
       "Practice what you learned with quick, interactive mini-quizzes.",
@@ -89,13 +34,13 @@ export default function LandingFeatures() {
       <div className="grid grid-cols-3 gap-3 max-sm:grid-cols-1 max-sm:gap-2">
         {learningFeatures.map(
           ({ icon: Icon, title, description, iconClass }) => (
-          <article className="min-h-[115px] rounded-[15px] border border-slate-700/10 bg-white/65 p-[15px] shadow-sm max-sm:grid max-sm:min-h-0 max-sm:grid-cols-[32px_1fr] max-sm:gap-x-2.5 max-sm:p-3" key={title}>
+          <Card className="min-h-[115px] gap-0 rounded-[15px] border-border/70 bg-card/70 p-[15px] shadow-sm max-sm:grid max-sm:min-h-0 max-sm:grid-cols-[32px_1fr] max-sm:gap-x-2.5 max-sm:p-3" key={title}>
             <span className={`mb-2.5 grid size-[30px] place-items-center rounded-[10px] [&_svg]:size-[17px] max-sm:row-span-2 max-sm:mb-0 ${iconClass}`}>
-              <Icon />
+              <Icon aria-hidden="true" />
             </span>
             <h3 className="m-0 text-[11px] font-semibold text-[#344a4f]">{title}</h3>
             <p className="mt-[5px] max-w-[280px] text-[10px] leading-relaxed text-slate-500 max-sm:mt-[3px]">{description}</p>
-          </article>
+          </Card>
           ),
         )}
       </div>

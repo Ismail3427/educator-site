@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { Quiz } from "../lib/chat-types";
 
 type MiniQuizProps = {
@@ -13,7 +15,9 @@ export default function MiniQuiz({ quiz }: MiniQuizProps) {
   return (
     <section className="mt-4 border-t border-line pt-3.5" aria-label={`Mini quiz: ${quiz.topic}`}>
       <header className="mb-3.5 flex flex-col gap-[3px]">
-        <span className="text-[9px] font-bold tracking-[1.2px] text-accent">QUICK CHECK</span>
+        <Badge variant="secondary" className="h-auto w-fit rounded-full px-2 py-1 text-[9px] font-bold tracking-[1.2px] text-accent-strong">
+          QUICK CHECK
+        </Badge>
         <h3 className="m-0 text-[15px] font-semibold text-foreground">{quiz.topic}</h3>
       </header>
       <ol className="m-0 flex list-none flex-col gap-3.5 p-0">
@@ -34,14 +38,15 @@ export default function MiniQuiz({ quiz }: MiniQuizProps) {
               <div className="flex flex-wrap gap-2 pl-7" role="group" aria-label={`Answer question ${index + 1}`}>
                 {question.answers?.length
                   ? question.answers.map((answer) => (
-                      <button
+                      <Button
+                        variant="outline"
                         aria-pressed={hasAnswered && selectedAnswer === answer.id}
-                        className={`min-w-[76px] rounded-lg border px-3 py-[7px] text-xs text-foreground transition hover:border-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 disabled:cursor-default ${
+                        className={`h-auto min-w-[76px] rounded-lg px-3 py-[7px] text-xs ${
                           hasAnswered && selectedAnswer === answer.id
                             ? answer.correct
-                              ? "border-accent bg-background font-semibold text-accent"
-                              : "border-line bg-background text-muted"
-                            : "border-line bg-white/90"
+                              ? "border-primary bg-primary/5 font-semibold text-primary"
+                              : "border-border bg-muted text-muted-foreground"
+                            : "border-border bg-card text-card-foreground"
                         }`}
                         disabled={hasAnswered}
                         key={answer.id}
@@ -51,17 +56,18 @@ export default function MiniQuiz({ quiz }: MiniQuizProps) {
                         type="button"
                       >
                         {answer.answer}
-                      </button>
+                      </Button>
                     ))
                   : [true, false].map((answer) => (
-                      <button
+                      <Button
+                        variant="outline"
                         aria-pressed={hasAnswered && selectedAnswer === answer}
-                        className={`min-w-[76px] rounded-lg border px-3 py-[7px] text-xs text-foreground transition hover:border-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent/30 disabled:cursor-default ${
+                        className={`h-auto min-w-[76px] rounded-lg px-3 py-[7px] text-xs ${
                           hasAnswered && selectedAnswer === answer
                             ? isCorrect
-                              ? "border-accent bg-background font-semibold text-accent"
-                              : "border-line bg-background text-muted"
-                            : "border-line bg-white/90"
+                              ? "border-primary bg-primary/5 font-semibold text-primary"
+                              : "border-border bg-muted text-muted-foreground"
+                            : "border-border bg-card text-card-foreground"
                         }`}
                         disabled={hasAnswered}
                         key={String(answer)}
@@ -71,7 +77,7 @@ export default function MiniQuiz({ quiz }: MiniQuizProps) {
                         type="button"
                       >
                         {answer ? "True" : "False"}
-                      </button>
+                      </Button>
                     ))}
               </div>
               {hasAnswered ? (

@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { authClient } from "../lib/auth-client";
 import EducatorMark from "./educator-mark";
 
@@ -40,26 +43,25 @@ export default function SiteHeader() {
       </Link>
       {!isPending && session ? (
         <div className="flex items-center gap-2.5">
-          <div className="flex min-h-10 items-center gap-[9px] rounded-full border border-emerald-950/10 bg-white/65 py-1 pr-3 pl-[5px]">
-            <span
-              className="grid size-[29px] shrink-0 place-items-center rounded-full bg-emerald-50 text-[11px] font-bold text-accent-strong"
-              aria-hidden="true"
-            >
-              {(session.user.name || session.user.email)
-                .charAt(0)
-                .toUpperCase()}
-            </span>
+          <div className="flex min-h-10 items-center gap-[9px] rounded-full border border-border bg-card/80 py-1 pr-3 pl-[5px]">
+            <Avatar className="size-[29px]">
+              <AvatarFallback className="bg-accent text-[11px] font-bold text-accent-foreground">
+                {(session.user.name || session.user.email).charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
             <span className="max-w-[min(36vw,260px)] overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium text-slate-700">
               {session.user.name || session.user.email}
             </span>
           </div>
-          <button
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-900/15 bg-white/70 px-[17px] text-xs font-semibold text-slate-700 transition hover:-translate-y-px hover:border-emerald-900/30 hover:bg-white hover:shadow-md focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent/30"
+          <Button
+            variant="outline"
+            className="min-h-10 rounded-xl px-4 text-xs"
             onClick={handleSignOut}
             type="button"
           >
+            <ArrowRightStartOnRectangleIcon className="size-4" />
             Log out
-          </button>
+          </Button>
           {logoutError ? (
             <span
               className="max-w-[220px] text-[11px] text-red-700"
@@ -72,13 +74,19 @@ export default function SiteHeader() {
       ) : !isPending ? (
         <div className="flex items-center gap-2.5">
           <Link
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-900/15 bg-white/70 px-[17px] text-xs font-semibold text-slate-700 no-underline transition hover:-translate-y-px hover:border-emerald-900/30 hover:bg-white hover:shadow-md focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent/30"
+            className={buttonVariants({
+              variant: "outline",
+              className: "h-10 min-h-10 rounded-xl px-4 text-xs no-underline",
+            })}
             href="/signin"
           >
             Sign in
           </Link>
           <Link
-            className="inline-flex min-h-10 items-center rounded-xl px-3.5 text-xs font-semibold text-accent-strong no-underline transition hover:bg-accent/10 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent/30"
+            className={buttonVariants({
+              variant: "ghost",
+              className: "h-10 min-h-10 rounded-xl px-3.5 text-xs text-accent-strong no-underline",
+            })}
             href="/signup"
           >
             Sign up
