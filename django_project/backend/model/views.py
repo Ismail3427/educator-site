@@ -646,7 +646,7 @@ def get_study_guides_user(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    guides = StudyGuide.objects.filter(user=user)
+    guides = StudyGuide.objects.filter(user=user).order_by("-created_at")
     return Response(
         {
             "guides": [

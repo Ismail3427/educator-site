@@ -61,3 +61,4 @@ class StudyGuide(models.Model):
     description = models.CharField(default="", blank=True)
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
     conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
