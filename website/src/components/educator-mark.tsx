@@ -8,12 +8,12 @@ export default function EducatorMark({
 }) {
   return (
     <Image
-      src="/educator-mark.png"
+      src="/educator-logo.png"
       alt=""
       aria-hidden="true"
-      width={228}
-      height={164}
-      className={cn("h-5 w-auto shrink-0 select-none", className)}
+      width={256}
+      height={256}
+      className={cn("h-6 w-auto shrink-0 select-none", className)}
     />
   );
 }
