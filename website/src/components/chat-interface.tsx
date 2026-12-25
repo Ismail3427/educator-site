@@ -96,6 +96,7 @@ export default function ChatInterface({
           content: assistantReply,
           ...(result.deck ? { deck: result.deck } : {}),
           ...(result.quiz ? { quiz: result.quiz } : {}),
+          ...(result.guide ? { guide: result.guide } : {}),
         },
       ];
 

@@ -9,4 +9,5 @@ urlpatterns = [
     path("conversation/rename/", views.rename_conversation),
     path("deck/get/", views.get_flashcard_decks_user),
     path("quiz/get/", views.get_mini_quizzes_user),
+    path("guide/get/", views.get_study_guides_user),
 ]

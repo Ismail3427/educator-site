@@ -58,4 +58,6 @@ class StudyGuide(models.Model):
     id = models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True)
     guide = models.CharField()
     topic = models.CharField()
+    description = models.CharField(default="", blank=True)
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
+    conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)

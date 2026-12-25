@@ -23,6 +23,13 @@ export type Quiz = {
   questions: Question[];
 };
 
+export type StudyGuide = {
+  id: string;
+  topic: string;
+  description: string;
+  guide: string;
+};
+
 export type FlashcardDeck = {
   deck_id: string;
   topic: string;
@@ -39,4 +46,5 @@ export type ConversationMessage = {
   content: string;
   deck?: FlashcardDeck;
   quiz?: Quiz;
+  guide?: StudyGuide;
 };

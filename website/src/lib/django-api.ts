@@ -14,6 +14,8 @@ export type DjangoResponse = {
   messages?: unknown;
   quiz?: unknown;
   quizzes?: unknown;
+  guide?: unknown;
+  guides?: unknown;
 };
 
 export type DjangoResult = DjangoResponse | { error: string };

@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import type { ConversationMessage } from "../lib/chat-types";
 import FlashcardDeckView from "./flashcard-deck-view";
 import MiniQuiz from "./mini-quiz";
+import StudyGuideView from "./study-guide-view";
 
 export default function ChatMessageView({
   message,
@@ -29,6 +30,7 @@ export default function ChatMessageView({
           </ReactMarkdown>
           {message.deck ? <FlashcardDeckView deck={message.deck} /> : null}
           {message.quiz ? <MiniQuiz quiz={message.quiz} /> : null}
+          {message.guide ? <StudyGuideView guide={message.guide} /> : null}
           {showSaveButton ? (
             <Button
               variant="outline"

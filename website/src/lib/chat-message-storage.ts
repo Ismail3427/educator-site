@@ -1,4 +1,9 @@
-import type { ConversationMessage, FlashcardDeck, Quiz } from "./chat-types";
+import type {
+  ConversationMessage,
+  FlashcardDeck,
+  Quiz,
+  StudyGuide,
+} from "./chat-types";
 
 export const EMPTY_MESSAGES: ConversationMessage[] = [];
 
@@ -68,6 +73,21 @@ function isQuiz(value: unknown): value is Quiz {
   );
 }
 
+function isStudyGuide(value: unknown): value is StudyGuide {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "topic" in value &&
+    typeof value.topic === "string" &&
+    "description" in value &&
+    typeof value.description === "string" &&
+    "guide" in value &&
+    typeof value.guide === "string"
+  );
+}
+
 function isChatMessageList(value: unknown): value is ConversationMessage[] {
   return (
     Array.isArray(value) &&
@@ -80,7 +100,8 @@ function isChatMessageList(value: unknown): value is ConversationMessage[] {
         "content" in message &&
         typeof message.content === "string" &&
         (!("deck" in message) || isFlashcardDeck(message.deck)) &&
-        (!("quiz" in message) || isQuiz(message.quiz)),
+        (!("quiz" in message) || isQuiz(message.quiz)) &&
+        (!("guide" in message) || isStudyGuide(message.guide)),
     )
   );
 }
@@ -145,6 +166,9 @@ export function mergeStoredAttachments(
         : {}),
       ...(!message.quiz && cachedMessage.quiz
         ? { quiz: cachedMessage.quiz }
+        : {}),
+      ...(!message.guide && cachedMessage.guide
+        ? { guide: cachedMessage.guide }
         : {}),
     };
   });

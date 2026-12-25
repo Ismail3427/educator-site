@@ -3,6 +3,7 @@ import type {
   ConversationSummary,
   FlashcardDeck,
   Quiz,
+  StudyGuide,
 } from "./chat-types";
 
 export function isConversationSummary(value: unknown): value is ConversationSummary {
@@ -115,6 +116,36 @@ export function normalizeQuiz(value: unknown): Quiz | null {
   return { id, topic: raw.topic, questions } as Quiz;
 }
 
+export function normalizeStudyGuide(value: unknown): StudyGuide | null {
+  if (value === null || typeof value !== "object") return null;
+
+  const raw = value as {
+    id?: unknown;
+    guide_id?: unknown;
+    topic?: unknown;
+    description?: unknown;
+    guide?: unknown;
+  };
+  const rawId = raw.id ?? raw.guide_id;
+  const id =
+    typeof rawId === "string"
+      ? rawId
+      : typeof rawId === "number" && Number.isFinite(rawId)
+        ? String(rawId)
+        : null;
+
+  if (!id || typeof raw.topic !== "string" || typeof raw.guide !== "string") {
+    return null;
+  }
+
+  return {
+    id,
+    topic: raw.topic,
+    description: typeof raw.description === "string" ? raw.description : "",
+    guide: raw.guide,
+  };
+}
+
 export function isConversationMessage(
   value: unknown,
 ): value is ConversationMessage {
@@ -126,6 +157,7 @@ export function isConversationMessage(
     "content" in value &&
     typeof value.content === "string" &&
     (!("deck" in value) || isFlashcardDeck(value.deck)) &&
-    (!("quiz" in value) || value.quiz == null || normalizeQuiz(value.quiz) !== null)
+    (!("quiz" in value) || value.quiz == null || normalizeQuiz(value.quiz) !== null) &&
+    (!("guide" in value) || value.guide == null || normalizeStudyGuide(value.guide) !== null)
   );
 }

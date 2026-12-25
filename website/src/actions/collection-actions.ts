@@ -7,8 +7,9 @@ import {
   isConversationSummary,
   isFlashcardDeck,
   normalizeQuiz,
+  normalizeStudyGuide,
 } from "../lib/django-response-guards";
-import type { Quiz } from "../lib/chat-types";
+import type { Quiz, StudyGuide } from "../lib/chat-types";
 
 export async function getConversations(): Promise<ActionResult> {
   const jwt = await createUserJwt();
@@ -153,6 +154,43 @@ export async function getMiniQuizzes(): Promise<ActionResult> {
     return {
       ok: false,
       error: "The Django mini-quizzes service is unavailable. Please retry.",
+    };
+  }
+}
+
+export async function getStudyGuides(): Promise<ActionResult> {
+  const jwt = await createUserJwt();
+  if (!jwt.token) {
+    return { ok: false, error: jwt.error };
+  }
+
+  try {
+    const result = await postToDjango("/model/guide/get/", jwt.token);
+    if ("error" in result) {
+      return { ok: false, error: result.error };
+    }
+    if (!Array.isArray(result.guides)) {
+      return {
+        ok: false,
+        error: "Django returned an invalid study guides response.",
+      };
+    }
+
+    const guides: StudyGuide[] = [];
+    for (const rawGuide of result.guides) {
+      const guide = normalizeStudyGuide(rawGuide);
+      if (!guide) {
+        return { ok: false, error: "Django returned an invalid study guide." };
+      }
+      guides.push(guide);
+    }
+
+    return { ok: true, guides };
+  } catch (error) {
+    console.error("Django study guides request failed:", error);
+    return {
+      ok: false,
+      error: "The Django study guides service is unavailable. Please retry.",
     };
   }
 }

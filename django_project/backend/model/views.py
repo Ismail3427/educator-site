@@ -11,7 +11,16 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view
 from rest_framework import serializers, status
 
-from .models import Deck, Flashcard, Conversation, Message, Quiz, Question, Answer
+from .models import (
+    Deck,
+    Flashcard,
+    Conversation,
+    Message,
+    Quiz,
+    Question,
+    Answer,
+    StudyGuide,
+)
 from user.models import User
 
 client = OpenAI()
@@ -71,7 +80,7 @@ TOOLS = [
     openai.pydantic_function_tool(CreateFlashcards),
     openai.pydantic_function_tool(CreateQuiz),
     openai.pydantic_function_tool(CreateConversationName),
-    openai.pydantic_function_tool(CreateStudyGuide)
+    openai.pydantic_function_tool(CreateStudyGuide),
 ]
 
 
@@ -141,6 +150,25 @@ def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Res
             {"message": "Invalid signature of jwt"},
             status=status.HTTP_403_FORBIDDEN,
         )
+
+
+@transaction.atomic
+def save_study_guide_to_db(
+    study_data: CreateStudyGuide, conversation: Conversation, user: User
+) -> dict:
+    study_guide = StudyGuide.objects.create(
+        guide=study_data.guide,
+        user=user,
+        topic=study_data.topic,
+        description=study_data.description,
+        conversation=conversation,
+    )
+    return {
+        "id": str(study_guide.id),
+        "topic": study_guide.topic,
+        "description": study_guide.description,
+        "guide": study_guide.guide,
+    }
 
 
 @transaction.atomic
@@ -296,6 +324,7 @@ def start_conversation_with_model(request):
     saved_deck = None
     saved_quiz = None
     new_name = None
+    saved_guide = None
 
     for item in response.output:
         if item.type == "function_call" and item.name == "CreateFlashcards":
@@ -304,6 +333,10 @@ def start_conversation_with_model(request):
             )
         if item.type == "function_call" and item.name == "CreateQuiz":
             saved_quiz = save_quiz_to_db(user, conversation, item.parsed_arguments)
+        if item.type == "function_call" and item.name == "CreateStudyGuide":
+            saved_guide = save_study_guide_to_db(
+                item.parsed_arguments, conversation, user
+            )
 
     for item in new_name_response.output:
         if item.type == "function_call" and item.name == "CreateConversationName":
@@ -319,6 +352,9 @@ def start_conversation_with_model(request):
     if not reply_text and saved_quiz:
         reply_text = f"I created a quiz with {len(saved_quiz['questions'])} questions on {saved_quiz['topic']}!"
 
+    if not reply_text and saved_guide:
+        reply_text = f"I created a study guide on {saved_guide['topic']} for you!"
+
     Message.objects.create(
         role="assistant",
         content=reply_text,
@@ -330,6 +366,7 @@ def start_conversation_with_model(request):
             "reply": reply_text,
             "deck": saved_deck,
             "quiz": saved_quiz,
+            "guide": saved_guide,
             "conversationId": str(conversation.id),
         }
     )
@@ -397,6 +434,7 @@ def continue_conversation(request):
 
     saved_deck = None
     saved_quiz = None
+    saved_guide = None
 
     for item in response.output:
         if item.type == "function_call" and item.name == "CreateFlashcards":
@@ -405,6 +443,10 @@ def continue_conversation(request):
             )
         if item.type == "function_call" and item.name == "CreateQuiz":
             saved_quiz = save_quiz_to_db(user, conversation, item.parsed_arguments)
+        if item.type == "function_call" and item.name == "CreateStudyGuide":
+            saved_guide = save_study_guide_to_db(
+                item.parsed_arguments, conversation, user
+            )
 
     if not reply_text and saved_deck:
         reply_text = (
@@ -414,13 +456,23 @@ def continue_conversation(request):
     if not reply_text and saved_quiz:
         reply_text = f"I created a quiz with {len(saved_quiz['questions'])} questions on {saved_quiz['topic']}!"
 
+    if not reply_text and saved_guide:
+        reply_text = f"I created a study guide on {saved_guide['topic']} for you!"
+
     Message.objects.create(
         role="assistant",
         content=reply_text,
         conversation=conversation,
     )
 
-    return Response({"reply": reply_text, "deck": saved_deck, "quiz": saved_quiz})
+    return Response(
+        {
+            "reply": reply_text,
+            "deck": saved_deck,
+            "quiz": saved_quiz,
+            "guide": saved_guide,
+        }
+    )
 
 
 @api_view(["POST"])
@@ -575,6 +627,36 @@ def get_mini_quizzes_user(request):
                     ],
                 }
                 for quiz in quizzes
+            ]
+        }
+    )
+
+
+@api_view(["POST"])
+def get_study_guides_user(request):
+    claims = _get_jwt_claims(request, ["userId"])
+    if isinstance(claims, Response):
+        return claims
+
+    try:
+        user = User.objects.get(userId=claims.get("userId"))
+    except User.DoesNotExist:
+        return Response(
+            {"message": "User not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    guides = StudyGuide.objects.filter(user=user)
+    return Response(
+        {
+            "guides": [
+                {
+                    "id": str(guide.id),
+                    "topic": guide.topic,
+                    "description": guide.description,
+                    "guide": guide.guide,
+                }
+                for guide in guides
             ]
         }
     )

@@ -8,8 +8,24 @@ from rest_framework.test import APIClient
 
 from user.models import User
 
-from .models import Answer, Conversation, Deck, Flashcard, Message, Question, Quiz
-from .views import AnswerSchema, CreateQuiz, QuestionSchema, save_quiz_to_db
+from .models import (
+    Answer,
+    Conversation,
+    Deck,
+    Flashcard,
+    Message,
+    Question,
+    Quiz,
+    StudyGuide,
+)
+from .views import (
+    AnswerSchema,
+    CreateQuiz,
+    CreateStudyGuide,
+    QuestionSchema,
+    save_quiz_to_db,
+    save_study_guide_to_db,
+)
 
 
 JWT_SECRET = "test-jwt-secret-with-at-least-32-bytes"
@@ -108,6 +124,80 @@ class ConversationViewTests(TestCase):
         self.assertFalse(Quiz.objects.exists())
         self.assertFalse(Question.objects.exists())
         self.assertFalse(Answer.objects.exists())
+
+    def test_save_study_guide_persists_and_returns_json_safe_data(self):
+        study_guide_data = CreateStudyGuide(
+            topic="Cell biology",
+            description="A short guide to cells and their parts.",
+            guide="# Cells\n\nCells are the basic units of life.",
+        )
+
+        result = save_study_guide_to_db(
+            study_guide_data,
+            self.conversation,
+            self.user,
+        )
+
+        self.assertEqual(
+            result,
+            {
+                "id": result["id"],
+                "topic": "Cell biology",
+                "description": "A short guide to cells and their parts.",
+                "guide": "# Cells\n\nCells are the basic units of life.",
+            },
+        )
+        json.dumps(result)
+        self.assertEqual(
+            StudyGuide.objects.get(id=result["id"]).conversation_id,
+            self.conversation.id,
+        )
+
+    def test_get_study_guides_requires_jwt_user_id(self):
+        self.client.credentials()
+
+        response = self.client.post("/model/guide/get/")
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_study_guides_returns_only_the_jwt_users_guides(self):
+        guide = StudyGuide.objects.create(
+            user=self.user,
+            conversation=self.conversation,
+            topic="Cell biology",
+            description="A guide to cells.",
+            guide="# Cells\n\nCells are the basic units of life.",
+        )
+        other_user = User.objects.create(
+            userId="other-user",
+            email="other@example.com",
+        )
+        other_conversation = Conversation.objects.create(user=other_user)
+        StudyGuide.objects.create(
+            user=other_user,
+            conversation=other_conversation,
+            topic="Private guide",
+            description="Other user's guide.",
+            guide="# Private",
+        )
+        self.set_token(self.user.userId)
+
+        response = self.client.post("/model/guide/get/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "guides": [
+                    {
+                        "id": str(guide.id),
+                        "topic": "Cell biology",
+                        "description": "A guide to cells.",
+                        "guide": "# Cells\n\nCells are the basic units of life.",
+                    }
+                ]
+            },
+        )
 
     @patch("model.views.client")
     def test_create_conversation_gets_user_id_from_jwt(self, mock_client):

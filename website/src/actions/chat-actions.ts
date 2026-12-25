@@ -3,7 +3,11 @@
 import { createUserJwt, postToDjango } from "../lib/django-api";
 import type { ActionResult } from "../lib/action-result";
 import type { FlashcardDeck } from "../lib/chat-types";
-import { isFlashcardDeck, normalizeQuiz } from "../lib/django-response-guards";
+import {
+  isFlashcardDeck,
+  normalizeQuiz,
+  normalizeStudyGuide,
+} from "../lib/django-response-guards";
 
 export async function sendChatMessage(
   message: string,
@@ -57,12 +61,21 @@ export async function sendChatMessage(
       return { ok: false, error: "Django returned an invalid quiz response." };
     }
 
+    const guide = result.guide == null ? null : normalizeStudyGuide(result.guide);
+    if (result.guide != null && !guide) {
+      return {
+        ok: false,
+        error: "Django returned an invalid study guide response.",
+      };
+    }
+
     return {
       ok: true,
       reply: result.reply,
       conversationId: result.conversationId ?? conversationId,
       deck,
       quiz,
+      guide,
     };
   } catch (error) {
     console.error("Django chat request failed:", error);

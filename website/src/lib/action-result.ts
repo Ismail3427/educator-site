@@ -3,6 +3,7 @@ import type {
   ConversationSummary,
   FlashcardDeck,
   Quiz,
+  StudyGuide,
 } from "./chat-types";
 
 export type ActionResult = {
@@ -17,4 +18,6 @@ export type ActionResult = {
   messages?: ConversationMessage[];
   quiz?: Quiz | null;
   quizzes?: Quiz[];
+  guide?: StudyGuide | null;
+  guides?: StudyGuide[];
 };
