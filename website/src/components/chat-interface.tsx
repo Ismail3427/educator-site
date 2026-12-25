@@ -113,7 +113,7 @@ export default function ChatInterface({
     } catch {
       setMessage(content);
       setPendingMessage("");
-      router.refresh();
+      window.location.reload();
     } finally {
       setIsSending(false);
     }
