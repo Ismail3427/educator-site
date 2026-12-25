@@ -12,15 +12,16 @@ function SignedInHome({ name }: { name: string }) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
       <header className="mb-10 text-center">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">
           {firstName ? `Welcome back, ${firstName}` : "Your study space"}
         </p>
-        <h1 className="mx-auto mt-3 max-w-xl text-balance text-[clamp(1.9rem,4.6vw,2.6rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-foreground">
-          What are you curious about today?
+        <h1 className="mx-auto mt-3 max-w-xl text-balance font-serif text-[clamp(2rem,4.8vw,2.8rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-foreground">
+          What are we <span className="marker-swipe">studying</span> today?
         </h1>
         <p className="mx-auto mt-4 max-w-md text-pretty text-[15px] leading-relaxed text-muted-foreground">
-          Ask a question, untangle an idea, or ask Educator to make a study
-          guide, flashcards, or a quiz.
+          Bring a homework question, work through a chapter that won&apos;t
+          click, or ask Educator to build a study guide, flashcards, or a
+          practice quiz.
         </p>
       </header>
       <ChatInterface />

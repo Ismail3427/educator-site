@@ -65,13 +65,21 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link
-          className="inline-flex items-center"
-          href="/"
-          aria-label="Educator home"
-        >
-          <EducatorLogo className="h-12 w-auto" priority />
-        </Link>
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            className="inline-flex shrink-0 items-center"
+            href="/"
+            aria-label="Educator home"
+          >
+            <EducatorLogo className="h-12 w-auto" priority />
+          </Link>
+          <span
+            className="hidden border-l border-border pl-3 text-xs font-medium text-muted-foreground lg:inline"
+            aria-hidden="true"
+          >
+            AI study companion for students
+          </span>
+        </div>
 
         {!isPending && session ? (
           <nav

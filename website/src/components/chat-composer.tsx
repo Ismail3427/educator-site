@@ -67,7 +67,7 @@ export default function ChatComposer({
       onSubmit={onSubmit}
     >
       <label className="sr-only" htmlFor="chat-message">
-        Message Educator
+        Ask Educator a study question
       </label>
       <InputGroup className="rounded-xl border-0 bg-transparent">
         <InputGroupTextarea
@@ -79,8 +79,8 @@ export default function ChatComposer({
           onKeyDown={handleKeyDown}
           placeholder={
             isSignedIn
-              ? "Ask Educator anything…"
-              : "Sign in to message Educator"
+              ? "Ask about homework, a topic, or a test…"
+              : "Sign in to ask Educator a question"
           }
           ref={messageInputRef}
           rows={1}

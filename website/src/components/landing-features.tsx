@@ -1,34 +1,54 @@
 import {
   BookOpenTextIcon,
+  ClockIcon,
   LayersIcon,
+  LightbulbIcon,
   ListChecksIcon,
-  MessageSquareTextIcon,
+  PencilLineIcon,
 } from "lucide-react";
 
-const learningFeatures = [
+const studyUses = [
   {
-    icon: MessageSquareTextIcon,
-    title: "Clear explanations",
+    icon: PencilLineIcon,
+    title: "Homework help, step by step",
     description:
-      "Ask anything in plain language and follow up until it actually clicks.",
+      "Bring a problem you're stuck on and see how to get from the question to the answer — not just the final number.",
+    prompt: "I don't get how to solve 2x + 5 = 17.",
+  },
+  {
+    icon: LightbulbIcon,
+    title: "Explained until it clicks",
+    description:
+      "Ask for a simpler explanation, a real-world example, or a different angle — then follow up as many times as you need.",
+    prompt: "Can you explain that in a simpler way?",
   },
   {
     icon: BookOpenTextIcon,
-    title: "Study guides",
+    title: "Revision guides for test week",
     description:
-      "Turn a conversation into a structured review you can come back to.",
+      "Turn a chapter or unit into a clear review sheet with the key ideas, terms, and formulas you need to know.",
+    prompt: "Make a study guide for the cell cycle.",
   },
   {
     icon: LayersIcon,
-    title: "Flashcard decks",
+    title: "Flashcards for the must-knows",
     description:
-      "Condense the essentials into cards and test yourself whenever you like.",
+      "Turn vocabulary, dates, and formulas into a deck you can test yourself with whenever you have five minutes.",
+    prompt: "Make flashcards for the French Revolution.",
   },
   {
     icon: ListChecksIcon,
-    title: "Mini-quizzes",
+    title: "Practice quizzes before the test",
     description:
-      "Check what stuck with quick, low-stakes questions and instant feedback.",
+      "Check what actually stuck with short questions and instant feedback, so you know what to review next.",
+    prompt: "Quiz me on basic Spanish verbs.",
+  },
+  {
+    icon: ClockIcon,
+    title: "Help whenever you're studying",
+    description:
+      "Homework at 11pm, a quick revision session, or a Sunday catch-up — ask your question and get an answer right away.",
+    prompt: "What is compound interest?",
   },
 ];
 
@@ -37,39 +57,50 @@ export default function LandingFeatures() {
     <section
       id="features"
       aria-labelledby="features-heading"
-      className="mx-auto w-full max-w-6xl px-5 sm:px-8"
+      className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24"
     >
-      <div className="border-t border-border pt-16 sm:pt-20">
-        <div className="max-w-2xl">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
-            Built for how you learn
-          </p>
-          <h2
-            id="features-heading"
-            className="mt-3 text-balance text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl"
-          >
-            More than answers. A study system.
-          </h2>
-          <p className="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            Every conversation can become something you keep — a study guide, a
-            deck of cards, or a quick quiz. All of it is free, forever.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-border ring-1 ring-border sm:grid-cols-2 lg:grid-cols-4">
-          {learningFeatures.map(({ icon: Icon, title, description }) => (
-            <article key={title} className="bg-card p-6 sm:p-7">
-              <Icon className="size-5 text-primary" aria-hidden="true" />
-              <h3 className="mt-5 text-[15px] font-medium tracking-[-0.01em] text-foreground">
-                {title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {description}
-              </p>
-            </article>
-          ))}
-        </div>
+      <div className="max-w-2xl">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">
+          Built for students
+        </p>
+        <h2
+          id="features-heading"
+          className="mt-3 text-balance font-serif text-[clamp(2rem,4.4vw,3.1rem)] font-semibold leading-[1.05] tracking-[-0.025em] text-foreground"
+        >
+          Built for the way you actually study.
+        </h2>
+        <p className="mt-4 max-w-xl text-pretty text-[15.5px] leading-relaxed text-muted-foreground">
+          Homework, revision, and exam prep — ask in your own words and get
+          help that teaches you the material instead of just handing over an
+          answer.
+        </p>
       </div>
+
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {studyUses.map(({ icon: Icon, title, description, prompt }) => (
+          <li
+            key={title}
+            className="flex flex-col rounded-2xl bg-card p-6 ring-1 ring-border transition hover:ring-foreground/20"
+          >
+            <span
+              className="grid size-10 place-items-center rounded-xl bg-highlight/70 text-highlight-foreground"
+              aria-hidden="true"
+            >
+              <Icon className="size-5" />
+            </span>
+            <h3 className="mt-5 font-serif text-[21px] font-semibold leading-snug tracking-[-0.015em] text-foreground">
+              {title}
+            </h3>
+            <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted-foreground">
+              {description}
+            </p>
+            <p className="mt-5 border-t border-dashed border-border pt-4 text-[13px] leading-relaxed text-foreground/75">
+              <span className="font-semibold text-brand">Try asking:</span>{" "}
+              &ldquo;{prompt}&rdquo;
+            </p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
