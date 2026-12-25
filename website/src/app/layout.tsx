@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Instrument_Sans } from "next/font/google";
 import SiteHeader from "../components/site-header";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
 });
 
@@ -14,18 +14,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Educator — Your personal learning space",
-  description: "Ask questions, explore new ideas, and make your next study session count with Educator.",
+  title: {
+    default: "Educator — Your personal study companion",
+    template: "%s · Educator",
+  },
+  description:
+    "Ask anything, get a clear explanation, and turn it into study guides, flashcards, and quick quizzes you can keep.",
+  applicationName: "Educator",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fbfcfa",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full bg-background antialiased`}
+      className={`${instrumentSans.variable} ${geistMono.variable} bg-background`}
     >
-      <body className="min-h-full bg-gradient-to-b from-[#f8fbfc] via-background to-[#edf3f4] font-sans text-foreground">
-        <div className="relative isolate flex min-h-screen flex-col px-[clamp(22px,6.8vw,104px)]">
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+        <div className="flex min-h-dvh flex-col">
           <SiteHeader />
           {children}
         </div>

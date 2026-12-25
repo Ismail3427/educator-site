@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card";
+import { TriangleAlertIcon } from "lucide-react";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function CollectionErrorState({
@@ -8,13 +13,27 @@ export default function CollectionErrorState({
   message: string;
 }) {
   return (
-    <Card className="rounded-2xl border-border/70 bg-card/85 p-8 text-center shadow-sm max-sm:px-[18px] max-sm:py-7" role="alert">
-      <CardContent className="px-0">
-        <p className="m-0 mb-[18px] text-xs leading-relaxed text-destructive">{message}</p>
-        <Link className={buttonVariants({ variant: "link", className: "h-auto p-0 text-xs" })} href="/signin">
-          Sign in and try again
-        </Link>
-      </CardContent>
-    </Card>
+    <div className="flex flex-col items-start gap-3">
+      <Alert
+        variant="destructive"
+        className="w-full rounded-xl border-destructive/25 bg-card p-4"
+      >
+        <TriangleAlertIcon aria-hidden="true" />
+        <AlertTitle>We couldn&apos;t load this</AlertTitle>
+        <AlertDescription className="col-start-2 mt-1 text-destructive/90">
+          <p>{message}</p>
+        </AlertDescription>
+      </Alert>
+      <Link
+        className={buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "rounded-full bg-card",
+        })}
+        href="/signin"
+      >
+        Sign in and try again
+      </Link>
+    </div>
   );
 }

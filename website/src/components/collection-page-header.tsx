@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { Suspense } from "react";
+import { ArrowLeftIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { LibraryNav, LibraryNavFallback } from "./library-nav";
 
 export default function CollectionPageHeader({
   title,
@@ -10,23 +12,39 @@ export default function CollectionPageHeader({
   description: string;
 }) {
   return (
-    <>
+    <div>
       <Link
         className={buttonVariants({
           variant: "ghost",
           size: "sm",
-          className: "-ml-2 w-fit text-muted-foreground hover:text-primary no-underline",
+          className: "-ml-2.5 rounded-full text-muted-foreground",
         })}
         href="/"
       >
-        <ArrowLeftIcon className="size-4" aria-hidden="true" />
+        <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
         Back to chat
       </Link>
-      <header className="my-9 mb-7 mt-9 max-sm:mb-[23px] max-sm:mt-[30px]">
-        <p className="mb-[9px] text-[10px] font-bold tracking-[1.4px] text-accent">YOUR LEARNING SPACE</p>
-        <h1 className="m-0 text-[clamp(30px,4vw,40px)] font-semibold tracking-[-1.7px] text-[#223229]">{title}</h1>
-        <p className="mt-[9px] text-[13px] text-muted">{description}</p>
+
+      <header className="mt-6">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
+          Your library
+        </p>
+        <h1 className="mt-2.5 text-balance text-[clamp(1.9rem,4vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-foreground">
+          {title}
+        </h1>
+        <p className="mt-2 max-w-lg text-pretty text-[15px] leading-relaxed text-muted-foreground">
+          {description}
+        </p>
       </header>
-    </>
+
+      <nav
+        aria-label="Library sections"
+        className="mt-7 flex gap-1 overflow-x-auto border-b border-border"
+      >
+        <Suspense fallback={<LibraryNavFallback />}>
+          <LibraryNav />
+        </Suspense>
+      </nav>
+    </div>
   );
 }

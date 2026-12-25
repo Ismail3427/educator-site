@@ -118,6 +118,7 @@ export default function ChatInterface({
       setIsSending(false);
     }
   }
+
   return (
     <section className="w-full" aria-label="Chat with Educator">
       <ChatThread
@@ -125,6 +126,7 @@ export default function ChatInterface({
         messages={messages}
         pendingMessage={pendingMessage}
         showSaveButton={showSaveMessageButton}
+        onSuggestion={setMessage}
       />
       <ChatComposer
         errorMessage={errorMessage}

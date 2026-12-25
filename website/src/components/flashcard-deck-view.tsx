@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { RotateCwIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import type { Flashcard, FlashcardDeck } from "../lib/chat-types";
-import { Button } from "@/components/ui/button";
 
 function FlashcardView({
   card,
@@ -14,22 +16,37 @@ function FlashcardView({
   const [showAnswer, setShowAnswer] = useState(false);
 
   return (
-    <Button
-      variant="outline"
-      className="h-auto min-h-[132px] w-full flex-col items-start justify-between gap-3 rounded-xl border-border bg-card p-[15px] text-left text-card-foreground shadow-sm transition hover:-translate-y-px hover:border-primary/30 hover:bg-card hover:shadow-md"
+    <button
       type="button"
       aria-pressed={showAnswer}
       aria-label={`${showAnswer ? "Show question" : "Reveal answer"} for card ${index + 1}`}
       onClick={() => setShowAnswer((current) => !current)}
+      className={cn(
+        "flex min-h-36 w-full flex-col items-start justify-between gap-3 rounded-xl p-4 text-left outline-none ring-1 transition focus-visible:ring-2 focus-visible:ring-ring",
+        showAnswer
+          ? "bg-accent ring-primary/25"
+          : "bg-card ring-border hover:shadow-sm hover:ring-primary/35",
+      )}
     >
-      <span className="text-[9px] font-bold tracking-[1px] text-accent">{showAnswer ? "ANSWER" : "QUESTION"}</span>
-      <span className="w-full text-[13px] font-medium leading-relaxed [overflow-wrap:anywhere]">
+      <Badge
+        variant="outline"
+        className={cn(
+          "h-auto rounded-full px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em]",
+          showAnswer
+            ? "border-primary/30 text-primary"
+            : "text-muted-foreground",
+        )}
+      >
+        {showAnswer ? "Answer" : "Question"}
+      </Badge>
+      <span className="w-full text-sm font-medium leading-relaxed text-foreground [overflow-wrap:anywhere]">
         {showAnswer ? card.back : card.front}
       </span>
-      <span className="text-[10px] text-muted">
-        {showAnswer ? "Click to see question" : "Click to reveal answer"}
+      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        <RotateCwIcon className="size-3" aria-hidden="true" />
+        {showAnswer ? "Show question" : "Reveal answer"}
       </span>
-    </Button>
+    </button>
   );
 }
 
@@ -46,19 +63,25 @@ export default function FlashcardDeckView({
 
   return (
     <section
-      className={showHeader ? "mt-4 border-t border-line pt-3.5" : ""}
+      className={showHeader ? "mt-6 border-t border-border pt-5" : ""}
       aria-label={`Flashcards: ${deck.topic}`}
     >
       {showHeader ? (
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-3.5 flex items-end justify-between gap-3">
           <div>
-            <span className="text-[9px] font-bold tracking-[1.2px] text-accent">FLASHCARDS</span>
-            <h3 className="mt-[3px] text-[15px] font-semibold text-foreground">{deck.topic}</h3>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
+              Flashcards
+            </p>
+            <h3 className="mt-1 text-base font-semibold tracking-[-0.015em] text-foreground">
+              {deck.topic}
+            </h3>
           </div>
-          <span className="whitespace-nowrap text-[11px] text-muted">{deck.cards.length} cards</span>
+          <span className="whitespace-nowrap pb-0.5 text-xs text-muted-foreground">
+            {deck.cards.length} {deck.cards.length === 1 ? "card" : "cards"}
+          </span>
         </div>
       ) : null}
-      <div className="grid grid-cols-2 gap-2.5 max-sm:grid-cols-1">
+      <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
         {deck.cards.map((card, index) => (
           <FlashcardView card={card} index={index} key={card.id} />
         ))}

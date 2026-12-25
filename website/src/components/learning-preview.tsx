@@ -1,71 +1,162 @@
-import {
-  ArrowUpRightIcon,
-  RectangleStackIcon,
-  SparklesIcon,
-} from "@heroicons/react/24/outline";
-import { Card, CardHeader } from "@/components/ui/card";
+"use client";
+
+import { CheckIcon } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import EducatorMark from "./educator-mark";
+
+const previewCards = [
+  {
+    question: "What pigment keeps leaves green?",
+    answer: "Chlorophyll.",
+  },
+  {
+    question: "Why do other colors appear in autumn?",
+    answer:
+      "Chlorophyll breaks down, revealing yellows and oranges that were in the leaf all along.",
+  },
+];
+
+const previewOptions = [
+  { label: "It increases", isCorrect: false },
+  { label: "It breaks down", isCorrect: true },
+  { label: "It turns into sugar", isCorrect: false },
+];
 
 export default function LearningPreview() {
   return (
-    <div
-      className="relative isolate grid min-h-[455px] place-items-center max-[900px]:mx-auto max-[900px]:mt-0 max-[900px]:w-full max-[900px]:max-w-[490px] max-[900px]:min-h-[420px] max-sm:min-h-[370px]"
-      role="group"
-      aria-label="A preview of an Educator study session"
+    <section
+      className="relative w-full"
+      aria-label="A sample Educator study session"
     >
-      <div className="absolute -z-20 aspect-square w-[min(94%,410px)] rounded-full bg-[radial-gradient(circle_at_37%_34%,rgb(255_255_255_/_95%),transparent_35%),linear-gradient(145deg,rgb(211_235_229_/_80%),rgb(228_235_225_/_40%))] blur-px" aria-hidden="true" />
-      <div className="absolute -z-10 aspect-square w-full max-w-[460px] rounded-full border border-accent/10" aria-hidden="true" />
-      <div className="absolute -z-10 aspect-square w-[min(82%,380px)] rotate-[-18deg] rounded-full border border-dashed border-accent/10" aria-hidden="true" />
-      <div className="absolute right-[8%] top-[8%] size-[27px] text-accent" aria-hidden="true">
-        <SparklesIcon className="size-full" />
-      </div>
-      <div className="absolute bottom-[11%] left-[2%] size-[18px] text-[#91a96e] [&_svg]:size-full" aria-hidden="true">
-        <SparklesIcon className="size-full" />
-      </div>
-
-      <Card className="w-full max-w-[392px] rotate-[1.1deg] gap-0 rounded-[22px] border-border/70 bg-card/95 p-0 shadow-[0_24px_64px_rgb(32_69_75_/_14%),0_4px_14px_rgb(32_69_75_/_5%),inset_0_1px_0_rgb(255_255_255_/_96%)] backdrop-blur-xl max-sm:rounded-[18px]">
-        <CardHeader className="flex grid-cols-none items-center gap-2.5 border-b border-slate-100 p-5 pb-[15px] max-sm:p-4">
-          <span className="grid size-[34px] shrink-0 place-items-center rounded-[11px] border border-accent/15 bg-[#e8f3f0] text-accent [&_svg]:size-[23px]" aria-hidden="true">
-            <SparklesIcon />
-          </span>
-          <div>
-            <p className="m-0 text-[9px] font-bold tracking-[0.9px] text-[#2c4e4d]">A QUICK STUDY SESSION</p>
-            <p className="mt-[3px] text-[10px] text-slate-400">Curiosity in, clarity out</p>
+      <div className="rounded-2xl bg-card p-1.5 shadow-[0_28px_70px_-32px_rgb(18_45_35_/_28%)] ring-1 ring-border">
+        <div className="overflow-hidden rounded-xl bg-background ring-1 ring-border/80">
+          <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
+            <EducatorMark className="size-6 rounded-md text-xs" />
+            <span className="text-sm font-medium tracking-[-0.01em]">
+              A study session
+            </span>
+            <span
+              className="ml-auto inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+              aria-hidden="true"
+            >
+              <span className="size-1.5 rounded-full bg-primary" />
+              Ready
+            </span>
           </div>
-          <span className="ml-auto size-2 rounded-full bg-[#62aa86] shadow-[0_0_0_4px_rgb(98_170_134_/_13%)]" aria-label="Ready to help" />
-        </CardHeader>
 
-        <div className="mx-5 mb-[11px] mt-4 ml-10 rounded-[13px] rounded-br-[5px] border border-slate-200/80 bg-[#f6f9f8] px-[13px] py-3 max-sm:mx-4">
-          <span className="text-[8px] font-bold tracking-[1px] text-slate-500">YOU ASKED</span>
-          <p className="mt-1.5 text-xs font-semibold leading-relaxed text-[#364c50]">Why do leaves change color in autumn?</p>
-        </div>
-
-        <div className="mx-5 flex items-start gap-2.5 px-0 py-[9px] pb-3.5 max-sm:mx-4">
-          <span className="grid size-[27px] shrink-0 place-items-center rounded-[9px] bg-[#eff5e8] text-[#628d65] [&_svg]:size-[18px]" aria-hidden="true">
-            <SparklesIcon />
-          </span>
-          <div>
-            <span className="text-[8px] font-bold tracking-[1px] text-slate-500">EDUCATOR EXPLAINS</span>
-            <p className="mt-[5px] text-[11px] leading-relaxed text-[#5d7074]">
-              As days get shorter, trees make less chlorophyll—the pigment that
-              keeps leaves green. Other colors that were there all along begin
-              to shine through.
+          <div className="border-b border-border px-4 py-4 sm:px-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              You asked
+            </p>
+            <p className="mt-1.5 text-[15px] font-medium tracking-[-0.01em] text-foreground">
+              Why do leaves change color in autumn?
             </p>
           </div>
-        </div>
 
-        <div className="mx-5 mb-5 flex items-center gap-[9px] rounded-xl border border-accent/10 bg-gradient-to-r from-[#f5f8ee] to-[#f4f8f6] px-3 py-[11px] text-[10px] font-semibold text-[#516e63] max-sm:mx-4 max-sm:mb-4">
-          <span className="grid size-[26px] place-items-center rounded-lg bg-[#e9efe0] text-[#768a5b] [&_svg]:size-[17px]" aria-hidden="true">
-            <RectangleStackIcon />
-          </span>
-          <span>Ready when you are</span>
-          <ArrowUpRightIcon className="ml-auto size-4 text-[#8a9c91]" aria-hidden="true" />
-        </div>
-      </Card>
+          <Tabs defaultValue="explanation" className="gap-0 px-4 py-4 sm:px-5">
+            <TabsList className="h-9 w-full rounded-full bg-muted p-1">
+              <TabsTrigger
+                value="explanation"
+                className="rounded-full text-[13px]"
+              >
+                Explanation
+              </TabsTrigger>
+              <TabsTrigger
+                value="flashcards"
+                className="rounded-full text-[13px]"
+              >
+                Flashcards
+              </TabsTrigger>
+              <TabsTrigger value="quiz" className="rounded-full text-[13px]">
+                Quiz
+              </TabsTrigger>
+            </TabsList>
 
-      <div className="absolute bottom-[2%] right-[5%] inline-flex items-center gap-[7px] text-[9px] tracking-[0.15px] text-slate-400">
-        <span className="size-[5px] rounded-full bg-[#75a786]" aria-hidden="true" />
-        Every question is a place to start
+            <TabsContent value="explanation" className="mt-4 min-h-52">
+              <p className="text-[13.5px] leading-relaxed text-foreground/90">
+                As days get shorter, trees produce less chlorophyll — the
+                pigment that keeps leaves green. As it fades, yellows and
+                oranges that were in the leaf all along begin to show.
+              </p>
+              <div className="mt-4 rounded-xl bg-secondary p-3.5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  In short
+                </p>
+                <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-secondary-foreground">
+                  Shorter days → less chlorophyll → hidden colors show through.
+                </p>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="flashcards" className="mt-4 min-h-52">
+              <ul className="flex flex-col gap-2.5">
+                {previewCards.map((card) => (
+                  <li
+                    key={card.question}
+                    className="rounded-xl bg-card p-3.5 ring-1 ring-border"
+                  >
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                      Question
+                    </p>
+                    <p className="mt-1 text-[13px] font-medium text-foreground">
+                      {card.question}
+                    </p>
+                    <div className="my-2.5 h-px bg-border" aria-hidden="true" />
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
+                      Answer
+                    </p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                      {card.answer}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </TabsContent>
+
+            <TabsContent value="quiz" className="mt-4 min-h-52">
+              <p className="text-[13.5px] font-medium text-foreground">
+                What happens to chlorophyll as days get shorter?
+              </p>
+              <ul className="mt-3 flex flex-col gap-2" aria-label="Sample answers">
+                {previewOptions.map((option) => (
+                  <li
+                    key={option.label}
+                    className={
+                      option.isCorrect
+                        ? "flex items-center gap-2.5 rounded-lg border border-primary/35 bg-accent px-3 py-2.5 text-[13px] font-medium text-accent-foreground"
+                        : "flex items-center gap-2.5 rounded-lg border border-border bg-card px-3 py-2.5 text-[13px] text-muted-foreground"
+                    }
+                  >
+                    <span
+                      className={
+                        option.isCorrect
+                          ? "grid size-4 place-items-center rounded-full bg-primary text-primary-foreground"
+                          : "size-4 rounded-full border border-border"
+                      }
+                      aria-hidden="true"
+                    >
+                      {option.isCorrect ? (
+                        <CheckIcon className="size-3" />
+                      ) : null}
+                    </span>
+                    {option.label}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-[12px] text-muted-foreground">
+                Correct — chlorophyll breaks down when daylight fades.
+              </p>
+            </TabsContent>
+          </Tabs>
+
+          <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-[12px] text-muted-foreground sm:px-5">
+            <span>One question, three ways to keep it.</span>
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] sm:inline">
+              Saved automatically
+            </span>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

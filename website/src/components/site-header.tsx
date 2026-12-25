@@ -2,17 +2,45 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowRightStartOnRectangleIcon } from "@heroicons/react/24/outline";
+import { Suspense, useState } from "react";
+import {
+  ChevronDownIcon,
+  LogOutIcon,
+  MenuIcon,
+  UserIcon,
+} from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { appNavItems } from "@/lib/nav-items";
 import { authClient } from "../lib/auth-client";
 import EducatorMark from "./educator-mark";
+import { SiteNavLinks, SiteNavLinksFallback } from "./site-nav";
 
 export default function SiteHeader() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [logoutError, setLogoutError] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const displayName = session?.user.name || session?.user.email || "";
+  const initial = displayName.charAt(0).toUpperCase();
 
   async function handleSignOut() {
     setLogoutError("");
@@ -25,6 +53,8 @@ export default function SiteHeader() {
         return;
       }
 
+      setMobileMenuOpen(false);
+      router.push("/");
       router.refresh();
     } catch {
       setLogoutError("Unable to sign out. Please try again.");
@@ -32,67 +62,204 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className="flex min-h-[82px] items-center justify-between border-b border-slate-700/10">
-      <Link
-        className="inline-flex items-center gap-[11px] text-[18px] font-semibold tracking-[-0.75px] text-foreground no-underline"
-        href="/"
-        aria-label="Educator home"
-      >
-        <EducatorMark />
-        <span>Educator</span>
-      </Link>
-      {!isPending && session ? (
-        <div className="flex items-center gap-2.5">
-          <div className="flex min-h-10 items-center gap-[9px] rounded-full border border-border bg-card/80 py-1 pr-3 pl-[5px]">
-            <Avatar className="size-[29px]">
-              <AvatarFallback className="bg-accent text-[11px] font-bold text-accent-foreground">
-                {(session.user.name || session.user.email).charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <span className="max-w-[min(36vw,260px)] overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium text-slate-700">
-              {session.user.name || session.user.email}
-            </span>
-          </div>
-          <Button
-            variant="outline"
-            className="min-h-10 rounded-xl px-4 text-xs"
-            onClick={handleSignOut}
-            type="button"
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link
+          className="inline-flex items-center gap-2.5 text-[17px] font-semibold tracking-[-0.035em] text-foreground"
+          href="/"
+          aria-label="Educator home"
+        >
+          <EducatorMark />
+          <span>Educator</span>
+        </Link>
+
+        {!isPending && session ? (
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-0.5 md:flex"
           >
-            <ArrowRightStartOnRectangleIcon className="size-4" />
-            Log out
-          </Button>
-          {logoutError ? (
+            <Suspense fallback={<SiteNavLinksFallback variant="desktop" />}>
+              <SiteNavLinks variant="desktop" />
+            </Suspense>
+          </nav>
+        ) : null}
+
+        <div className="flex items-center gap-2">
+          {!isPending && session ? (
+            <>
+              {logoutError ? (
+                <p
+                  className="hidden max-w-52 text-xs text-destructive lg:block"
+                  role="alert"
+                >
+                  {logoutError}
+                </p>
+              ) : null}
+
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      className="h-9 gap-2 rounded-full px-1.5 sm:pr-2.5"
+                      aria-label="Account menu"
+                    />
+                  }
+                >
+                  <Avatar className="size-7">
+                    <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
+                      {initial || <UserIcon className="size-3.5" />}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="hidden max-w-36 truncate text-sm font-medium sm:inline">
+                    {displayName}
+                  </span>
+                  <ChevronDownIcon
+                    className="hidden size-3.5 text-muted-foreground sm:block"
+                    aria-hidden="true"
+                  />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-1.5">
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {session.user.name || "Your account"}
+                      </span>
+                      <span className="truncate text-xs font-normal text-muted-foreground">
+                        {session.user.email}
+                      </span>
+                    </DropdownMenuLabel>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
+                    {appNavItems.map(({ href, label, icon: Icon }) => (
+                      <DropdownMenuItem
+                        key={href}
+                        render={<Link href={href} />}
+                        className="px-2 py-1.5"
+                      >
+                        <Icon aria-hidden="true" />
+                        {label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      className="px-2 py-1.5"
+                      onClick={handleSignOut}
+                    >
+                      <LogOutIcon aria-hidden="true" />
+                      Log out
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                <SheetTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="md:hidden"
+                      aria-label="Open navigation menu"
+                    />
+                  }
+                >
+                  <MenuIcon aria-hidden="true" />
+                </SheetTrigger>
+                <SheetContent
+                  side="right"
+                  className="w-[min(88vw,340px)] gap-0 p-0"
+                >
+                  <SheetHeader className="border-b border-border p-5 pr-14">
+                    <SheetTitle className="text-lg tracking-[-0.03em]">
+                      Menu
+                    </SheetTitle>
+                    <SheetDescription>
+                      Jump back into your study space.
+                    </SheetDescription>
+                  </SheetHeader>
+                  <nav
+                    aria-label="Mobile"
+                    className="flex flex-1 flex-col gap-1 p-3"
+                  >
+                    <Suspense
+                      fallback={<SiteNavLinksFallback variant="mobile" />}
+                    >
+                      <SiteNavLinks
+                        variant="mobile"
+                        onNavigate={() => setMobileMenuOpen(false)}
+                      />
+                    </Suspense>
+                  </nav>
+                  <div className="border-t border-border p-4">
+                    <div className="mb-3 flex items-center gap-2.5">
+                      <Avatar className="size-8">
+                        <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
+                          {initial || <UserIcon className="size-3.5" />}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {session.user.name || "Your account"}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {session.user.email}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      onClick={handleSignOut}
+                      type="button"
+                    >
+                      <LogOutIcon data-icon="inline-start" aria-hidden="true" />
+                      Log out
+                    </Button>
+                    {logoutError ? (
+                      <p
+                        className="mt-2 text-xs text-destructive"
+                        role="alert"
+                      >
+                        {logoutError}
+                      </p>
+                    ) : null}
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </>
+          ) : !isPending ? (
+            <>
+              <Link
+                href="/signin"
+                className={buttonVariants({
+                  variant: "ghost",
+                  className: "rounded-full px-4",
+                })}
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/signup"
+                className={buttonVariants({
+                  className: "rounded-full px-4",
+                })}
+              >
+                Get started
+              </Link>
+            </>
+          ) : (
             <span
-              className="max-w-[220px] text-[11px] text-red-700"
-              role="alert"
-            >
-              {logoutError}
-            </span>
-          ) : null}
+              className="h-8 w-20 animate-pulse rounded-full bg-muted"
+              aria-hidden="true"
+            />
+          )}
         </div>
-      ) : !isPending ? (
-        <div className="flex items-center gap-2.5">
-          <Link
-            className={buttonVariants({
-              variant: "outline",
-              className: "h-10 min-h-10 rounded-xl px-4 text-xs no-underline",
-            })}
-            href="/signin"
-          >
-            Sign in
-          </Link>
-          <Link
-            className={buttonVariants({
-              variant: "ghost",
-              className: "h-10 min-h-10 rounded-xl px-3.5 text-xs text-accent-strong no-underline",
-            })}
-            href="/signup"
-          >
-            Sign up
-          </Link>
-        </div>
-      ) : null}
+      </div>
     </header>
   );
 }

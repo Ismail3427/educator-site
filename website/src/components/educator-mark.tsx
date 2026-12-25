@@ -1,14 +1,19 @@
-import Image from "next/image";
+import { cn } from "@/lib/utils";
 
-function EducatorMark() {
+export default function EducatorMark({
+  className,
+}: {
+  className?: string;
+}) {
   return (
     <span
-      className="grid size-9 place-items-center rounded-xl border border-emerald-900/10 bg-gradient-to-br from-emerald-50 to-emerald-100 text-accent-strong shadow-inner"
       aria-hidden="true"
+      className={cn(
+        "grid size-8 shrink-0 place-items-center rounded-[10px] bg-primary font-sans text-[15px] font-semibold leading-none tracking-[-0.04em] text-primary-foreground",
+        className,
+      )}
     >
-      <Image src={"/favicon.ico"} width={50} height={50} alt="educator-logo" />
+      e
     </span>
   );
 }
-
-export default EducatorMark;

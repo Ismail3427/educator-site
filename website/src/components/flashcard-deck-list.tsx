@@ -1,10 +1,15 @@
+"use client";
+
+import { LayersIcon } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Card } from "@/components/ui/card";
 import type { FlashcardDeck } from "../lib/chat-types";
 import FlashcardDeckView from "./flashcard-deck-view";
-import {
-  ChevronDownIcon,
-  RectangleStackIcon,
-} from "@heroicons/react/24/outline";
-import { Card } from "@/components/ui/card";
 
 export default function FlashcardDeckList({
   decks,
@@ -12,48 +17,49 @@ export default function FlashcardDeckList({
   decks: FlashcardDeck[];
 }) {
   return (
-    <section aria-label="Your flashcard decks">
-      <p className="mb-2.5 ml-0.5 text-[11px] font-medium text-slate-500">
+    <section aria-label="Your flashcard decks" className="flex flex-col gap-3">
+      <p className="px-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
         {decks.length} {decks.length === 1 ? "deck" : "decks"}
       </p>
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-        {decks.map((deck) => (
-          <li key={deck.deck_id}>
-            <Card className="overflow-hidden rounded-2xl border-border/70 bg-card/80 p-0 shadow-sm">
-              <details className="group/details">
-              <summary className="flex min-h-[78px] cursor-pointer list-none items-center gap-[13px] px-4 py-3 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-accent/30 [&::-webkit-details-marker]:hidden max-sm:gap-[9px] max-sm:p-[11px]">
-                <span className="grid size-[42px] shrink-0 place-items-center rounded-[13px] bg-[#e8f0f1] text-accent [&_svg]:size-[22px]" aria-hidden="true">
-                  <RectangleStackIcon className="size-[22px]" />
+      <Card className="gap-0 overflow-hidden py-0">
+        <Accordion multiple className="w-full">
+          {decks.map((deck) => (
+            <AccordionItem
+              key={deck.deck_id}
+              value={deck.deck_id}
+              className="px-4 sm:px-5"
+            >
+              <AccordionTrigger className="items-center gap-3 py-4 hover:no-underline">
+                <span
+                  className="grid size-9 shrink-0 place-items-center rounded-lg bg-secondary text-primary"
+                  aria-hidden="true"
+                >
+                  <LayersIcon className="size-4" />
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#2f3d33]">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
+                  <span className="truncate text-sm font-medium text-foreground">
                     {deck.topic.trim() || "Untitled deck"}
                   </span>
-                  <span className="text-[11px] text-slate-500">
-                    Click to review your cards
+                  <span className="truncate text-[13px] font-normal text-muted-foreground">
+                    {deck.cards.length}{" "}
+                    {deck.cards.length === 1 ? "card" : "cards"} · Open to
+                    review
                   </span>
                 </span>
-                <span className="whitespace-nowrap rounded-full border border-amber-900/10 bg-[#f8f6ef] px-[9px] py-1.5 text-[10px] font-semibold text-[#756742] max-sm:px-[7px] max-sm:py-[5px] max-sm:text-[9px]">
-                  {deck.cards.length} {deck.cards.length === 1 ? "card" : "cards"}
-                </span>
-                <span className="grid size-7 shrink-0 place-items-center rounded-[9px] text-slate-500 transition group-open/details:rotate-180 group-open/details:bg-emerald-50 [&_svg]:size-[17px]">
-                  <ChevronDownIcon className="size-[17px]" />
-                </span>
-              </summary>
-              <div className="px-4 pb-4 max-sm:px-[11px] max-sm:pb-[11px]">
+              </AccordionTrigger>
+              <AccordionContent className="pb-5 pt-2">
                 {deck.cards.length ? (
                   <FlashcardDeckView deck={deck} showHeader={false} />
                 ) : (
-                  <p className="m-0 py-4 text-xs text-muted">
+                  <p className="py-3 text-sm text-muted-foreground">
                     This deck doesn&apos;t have any cards yet.
                   </p>
                 )}
-              </div>
-              </details>
-            </Card>
-          </li>
-        ))}
-      </ul>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </Card>
     </section>
   );
 }

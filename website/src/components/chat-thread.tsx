@@ -1,20 +1,30 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Spinner } from "@/components/ui/spinner";
 import type { ConversationMessage } from "../lib/chat-types";
 import ChatMessageView from "./chat-message";
 import EducatorMark from "./educator-mark";
+
+const suggestions = [
+  "Explain photosynthesis in simple terms",
+  "Make flashcards for the French Revolution",
+  "Quiz me on basic Spanish verbs",
+  "What is compound interest?",
+];
 
 export default function ChatThread({
   messages,
   pendingMessage,
   isSending,
   showSaveButton = false,
+  onSuggestion,
 }: {
   messages: ConversationMessage[];
   pendingMessage: string;
   isSending: boolean;
   showSaveButton?: boolean;
+  onSuggestion?: (suggestion: string) => void;
 }) {
   const threadRef = useRef<HTMLDivElement>(null);
 
@@ -33,18 +43,38 @@ export default function ChatThread({
   }, [messages.length, pendingMessage, isSending]);
 
   if (messages.length === 0 && !pendingMessage) {
+    if (!onSuggestion) {
+      return null;
+    }
+
     return (
-      <div className="mx-auto mb-[29px] flex flex-col items-center gap-[15px] max-sm:mb-[23px]">
-        <EducatorMark />
-        <h1 className="m-0 text-center text-[clamp(24px,3.2vw,31px)] font-medium tracking-[-1.35px] text-[#24352a]">
-          Message Educator
-        </h1>
+      <div className="mb-6 flex flex-col items-center gap-4 py-2 text-center">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          Or start with a prompt
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {suggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              onClick={() => onSuggestion(suggestion)}
+              className="rounded-full bg-card px-3.5 py-2 text-[13px] text-foreground/80 ring-1 ring-border transition hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <div ref={threadRef} className="mb-[18px] flex max-h-[min(52vh,640px)] flex-col gap-3.5 overflow-y-auto px-[3px] py-[5px] pb-2" role="log" aria-live="polite">
+    <div
+      ref={threadRef}
+      className="mb-5 flex max-h-[min(58vh,660px)] flex-col gap-7 overflow-y-auto px-1 py-1"
+      role="log"
+      aria-live="polite"
+    >
       {messages.map((message, index) => (
         <ChatMessageView
           key={`${message.role}-${index}`}
@@ -53,9 +83,21 @@ export default function ChatThread({
         />
       ))}
       {pendingMessage ? (
-        <p className="max-w-[82%] self-end rounded-[17px] rounded-br-md bg-gradient-to-br from-[#487b57] to-[#37694a] px-[17px] py-[13px] text-[13px] leading-relaxed text-white shadow-lg break-words">{pendingMessage}</p>
+        <div className="flex justify-end">
+          <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed text-primary-foreground">
+            {pendingMessage}
+          </p>
+        </div>
       ) : null}
-      {isSending ? <p className="m-0 text-xs text-muted">Educator is thinking...</p> : null}
+      {isSending ? (
+        <div className="flex items-center gap-3">
+          <EducatorMark className="size-7 rounded-lg text-xs" />
+          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <Spinner className="size-3.5" />
+            Educator is thinking…
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }
