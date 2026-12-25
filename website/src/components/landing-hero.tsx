@@ -27,7 +27,7 @@ export default function LandingHero() {
 
           <p className="mt-6 max-w-lg text-pretty text-[17px] leading-relaxed text-muted-foreground">
             Educator explains what you&apos;re curious about — clearly — then
-            turns it into study guides, flashcards, and quick checks you can
+            turns it into study guides, flashcards, and quick quizzes you can
             keep.
           </p>
 
@@ -55,7 +55,7 @@ export default function LandingHero() {
           </div>
 
           <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            Free to start · No credit card required
+            Free forever · No paid plan · No credit card
           </p>
         </div>
 

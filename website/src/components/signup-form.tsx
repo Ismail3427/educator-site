@@ -75,7 +75,7 @@ export default function SignUpForm() {
   }
 
   return (
-    <Card className="w-full gap-0 py-0 shadow-[0_24px_60px_-38px_rgb(18_45_35_/_40%)] ring-border">
+    <Card className="w-full gap-0 py-0 shadow-[0_24px_60px_-38px_rgb(15_32_64_/_40%)] ring-border">
       <CardHeader className="gap-1.5 p-6 pb-0 sm:p-8 sm:pb-0">
         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
           Get started

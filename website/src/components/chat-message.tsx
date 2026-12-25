@@ -27,7 +27,7 @@ export default function ChatMessageView({
 
   return (
     <div className="group flex items-start gap-3">
-      <EducatorMark className="mt-0.5 size-7 rounded-lg text-xs" />
+      <EducatorMark className="mt-1" />
       <div className="relative min-w-0 flex-1">
         <MarkdownContent>{message.content}</MarkdownContent>
         {message.deck ? <FlashcardDeckView deck={message.deck} /> : null}

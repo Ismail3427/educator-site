@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/sheet";
 import { appNavItems } from "@/lib/nav-items";
 import { authClient } from "../lib/auth-client";
-import EducatorMark from "./educator-mark";
+import EducatorLogo from "./educator-logo";
 import { SiteNavLinks, SiteNavLinksFallback } from "./site-nav";
 
 export default function SiteHeader() {
@@ -65,12 +65,11 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link
-          className="inline-flex items-center gap-2.5 text-[17px] font-semibold tracking-[-0.035em] text-foreground"
+          className="inline-flex items-center"
           href="/"
           aria-label="Educator home"
         >
-          <EducatorMark />
-          <span>Educator</span>
+          <EducatorLogo className="h-12 w-auto" priority />
         </Link>
 
         {!isPending && session ? (

@@ -91,7 +91,7 @@ export default function ChatThread({
       ) : null}
       {isSending ? (
         <div className="flex items-center gap-3">
-          <EducatorMark className="size-7 rounded-lg text-xs" />
+          <EducatorMark />
           <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
             <Spinner className="size-3.5" />
             Educator is thinking…

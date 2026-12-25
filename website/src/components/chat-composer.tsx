@@ -64,7 +64,7 @@ export default function ChatComposer({
 
   return (
     <form
-      className="rounded-2xl bg-card p-2 shadow-[0_16px_40px_-24px_rgb(18_45_35_/_30%)] ring-1 ring-border transition focus-within:ring-2 focus-within:ring-ring/30"
+      className="rounded-2xl bg-card p-2 shadow-[0_16px_40px_-24px_rgb(15_32_64_/_30%)] ring-1 ring-border transition focus-within:ring-2 focus-within:ring-ring/30"
       onSubmit={onSubmit}
     >
       <label className="sr-only" htmlFor="chat-message">

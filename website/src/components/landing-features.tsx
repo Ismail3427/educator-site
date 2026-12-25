@@ -51,8 +51,8 @@ export default function LandingFeatures() {
             More than answers. A study system.
           </h2>
           <p className="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            Every conversation can become something you keep — a guide, a deck
-            of cards, or a quick check.
+            Every conversation can become something you keep — a study guide, a
+            deck of cards, or a quick quiz. All of it is free, forever.
           </p>
         </div>
 

@@ -4,6 +4,7 @@ import {
   LayersIcon,
   MessageSquareTextIcon,
 } from "lucide-react";
+import EducatorLogo from "./educator-logo";
 
 const highlights = [
   {
@@ -31,15 +32,13 @@ export default function AuthShell({ children }: { children: ReactNode }) {
     <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:py-20">
       <section className="hidden lg:flex lg:flex-col lg:gap-9">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
-            Educator
-          </p>
-          <h2 className="mt-3 max-w-md text-balance text-[clamp(2rem,3.6vw,2.9rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-foreground">
+          <EducatorLogo className="h-14 w-auto" priority />
+          <h2 className="mt-6 max-w-md text-balance text-[clamp(2rem,3.6vw,2.9rem)] font-semibold leading-[1.06] tracking-[-0.04em] text-foreground">
             A calmer way to understand hard things.
           </h2>
           <p className="mt-4 max-w-sm text-pretty text-[15px] leading-relaxed text-muted-foreground">
-            Ask a question, follow the thread, and keep what matters as guides,
-            flashcards, and quick checks.
+            Ask a question, follow the thread, and keep what matters as study
+            guides, flashcards, and quick quizzes — free, with no paid plan.
           </p>
         </div>
         <ul className="flex max-w-md flex-col">

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export default function EducatorMark({
@@ -6,14 +7,13 @@ export default function EducatorMark({
   className?: string;
 }) {
   return (
-    <span
+    <Image
+      src="/educator-mark.png"
+      alt=""
       aria-hidden="true"
-      className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-[10px] bg-primary font-sans text-[15px] font-semibold leading-none tracking-[-0.04em] text-primary-foreground",
-        className,
-      )}
-    >
-      e
-    </span>
+      width={228}
+      height={164}
+      className={cn("h-5 w-auto shrink-0 select-none", className)}
+    />
   );
 }

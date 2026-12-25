@@ -19,12 +19,12 @@ export const metadata: Metadata = {
     template: "%s · Educator",
   },
   description:
-    "Ask anything, get a clear explanation, and turn it into study guides, flashcards, and quick quizzes you can keep.",
+    "Ask anything, get a clear explanation, and turn it into study guides, flashcards, and quick quizzes you can keep. Free forever, with no paid plan.",
   applicationName: "Educator",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbfcfa",
+  themeColor: "#fafbfc",
   width: "device-width",
   initialScale: 1,
 };
