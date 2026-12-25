@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 import {
   ChevronDownIcon,
+  HeartIcon,
   LogOutIcon,
   MenuIcon,
   UserIcon,
@@ -84,6 +85,17 @@ export default function SiteHeader() {
         ) : null}
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/donate"
+            className={buttonVariants({
+              variant: "outline",
+              size: "sm",
+              className: "rounded-full border-primary/20 text-primary",
+            })}
+          >
+            <HeartIcon className="size-4" aria-hidden="true" />
+            <span>Donate</span>
+          </Link>
           {!isPending && session ? (
             <>
               {logoutError ? (
