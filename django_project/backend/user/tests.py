@@ -36,7 +36,7 @@ class CreateUserTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
 
     def test_create_user_saves_better_auth_identity(self):
-        response = self.client.post("/user/create")
+        response = self.client.post("/user/create/")
 
         self.assertEqual(response.status_code, 201)
         self.assertTrue(
@@ -49,7 +49,7 @@ class CreateUserTests(TestCase):
         User.objects.create(userId="auth-user-1", email="old@example.com")
         self.set_token(user_email="new@example.com")
 
-        response = self.client.post("/user/create")
+        response = self.client.post("/user/create/")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(User.objects.count(), 1)
@@ -60,21 +60,21 @@ class CreateUserTests(TestCase):
 
     def test_create_user_rejects_invalid_email(self):
         self.set_token(user_email="invalid")
-        response = self.client.post("/user/create")
+        response = self.client.post("/user/create/")
 
         self.assertEqual(response.status_code, 400)
         self.assertFalse(User.objects.exists())
 
     def test_create_user_rejects_invalid_jwt(self):
         self.client.credentials(HTTP_AUTHORIZATION="Bearer invalid")
-        response = self.client.post("/user/create")
+        response = self.client.post("/user/create/")
 
         self.assertEqual(response.status_code, 403)
         self.assertFalse(User.objects.exists())
 
     def test_create_user_rejects_jwt_signed_with_another_secret(self):
         self.set_token(signing_secret="different-secret-with-at-least-32-bytes")
-        response = self.client.post("/user/create")
+        response = self.client.post("/user/create/")
 
         self.assertEqual(response.status_code, 403)
         self.assertFalse(User.objects.exists())
