@@ -33,7 +33,8 @@ ALLOWED_HOSTS = [
     "localhost",
     "localhost:8000",
     "educatorbackend.vercel.app",
-    "127.0.0.1"
+    "127.0.0.1",
+    ".ngrok-free.app",
 ]
 
 CORS_ALLOWED_ORIGINS = [
