@@ -59,9 +59,12 @@ def clerk_webhook(request):
     try:
         wh = Webhook(secret)
         evt = wh.verify(payload, headers)
-    except WebhookVerificationError:
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    if not isinstance(evt, dict):
         return Response(
-            {"error": "Invalid signature"}, status=status.HTTP_400_BAD_REQUEST
+            {"error": "Invalid webhook payload"}, status=status.HTTP_400_BAD_REQUEST
         )
 
     event_type = evt.get("type")
