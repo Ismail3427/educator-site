@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { ArrowUpRightIcon } from "lucide-react";
+import { useAuth } from "@clerk/nextjs";
 import { libraryNavItems } from "@/lib/nav-items";
-import { authClient } from "../lib/auth-client";
 
 const libraryDescriptions: Record<string, string> = {
   "/conversations": "Pick up where you left off.",
@@ -13,9 +13,9 @@ const libraryDescriptions: Record<string, string> = {
 };
 
 export default function HomeActions() {
-  const { data: session, isPending } = authClient.useSession();
+  const { isLoaded, isSignedIn } = useAuth();
 
-  if (isPending || !session) {
+  if (!isLoaded || !isSignedIn) {
     return null;
   }
 

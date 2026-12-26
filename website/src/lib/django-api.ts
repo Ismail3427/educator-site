@@ -1,6 +1,5 @@
-import { headers } from "next/headers";
 import { SignJWT } from "jose";
-import { auth } from "./auth";
+import { auth, currentUser } from "@clerk/nextjs/server";
 
 export type DjangoResponse = {
   message?: string;
@@ -24,14 +23,14 @@ export async function createUserJwt(
   extraClaims: Record<string, string> = {},
   includeEmail = false,
 ): Promise<{ token?: string; error?: string }> {
-  let session;
+  let userId: string | null;
   try {
-    session = await auth.api.getSession({ headers: await headers() });
+    ({ userId } = await auth());
   } catch {
     return { error: "Unable to verify your Educator session." };
   }
 
-  if (!session) {
+  if (!userId) {
     return { error: "Please sign in before continuing." };
   }
 
@@ -42,10 +41,19 @@ export async function createUserJwt(
   }
 
   try {
+    let useremail: string | undefined;
+    if (includeEmail) {
+      const user = await currentUser();
+      useremail = user?.primaryEmailAddress?.emailAddress;
+      if (!useremail) {
+        return { error: "Your Clerk account needs a primary email address." };
+      }
+    }
+
     const claims = {
       ...extraClaims,
-      userId: session.user.id,
-      ...(includeEmail ? { useremail: session.user.email } : {}),
+      userId,
+      ...(useremail ? { useremail } : {}),
     };
     const token = await new SignJWT(claims)
       .setProtectedHeader({ alg: "HS256", typ: "JWT" })

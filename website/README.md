@@ -22,16 +22,16 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Authentication and Django
 
-Email/password authentication is handled by Better Auth. Configure `DATABASE_URL`
-and `BETTER_AUTH_SECRET` in the website environment. `BETTER_AUTH_URL` can be set
-to the deployed website URL; it defaults to `http://localhost:3000`.
+Authentication is handled by Clerk. Configure `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+and `CLERK_SECRET_KEY` in the website environment. Set `NEXT_PUBLIC_APP_URL` to
+the deployed website URL for Stripe donation return links; it defaults to
+`http://localhost:3000`.
 
-After signup, the website syncs the authenticated Better Auth user to Django
-through a server action. Set `NEXT_PUBLIC_API_URL` to the Django server's base
-URL (for example, `http://127.0.0.1:8000`). Configure the same `JWT_SECRET`
-(at least 32 bytes) in both the website and Django environments. The website
-signs a short-lived HS256 JWT containing the user ID and email; Django verifies
-it with PyJWT.
+After signup, the website syncs the Clerk user to Django through a server action.
+Set `NEXT_PUBLIC_API_URL` to the Django server's base URL (for example,
+`http://127.0.0.1:8000`). Configure the same `JWT_SECRET` (at least 32 bytes)
+in both the website and Django environments. The website signs a short-lived
+HS256 JWT containing the Clerk user ID and email; Django verifies it with PyJWT.
 
 ## Learn More
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
 import SiteHeader from "../components/site-header";
 import "./globals.css";
 
@@ -36,16 +37,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${instrumentSans.variable} ${fraunces.variable} ${geistMono.variable} bg-background`}
-    >
-      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-        <div className="flex min-h-dvh flex-col">
-          <SiteHeader />
-          {children}
-        </div>
-      </body>
-    </html>
+    <ClerkProvider>
+      <html
+        lang="en"
+        className={`${instrumentSans.variable} ${fraunces.variable} ${geistMono.variable} bg-background`}
+      >
+        <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
+          <div className="flex min-h-dvh flex-col">
+            <SiteHeader />
+            {children}
+          </div>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

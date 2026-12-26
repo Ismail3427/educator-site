@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
+import { useClerk, useUser } from "@clerk/nextjs";
 import {
   ChevronDownIcon,
   HeartIcon,
@@ -30,30 +31,24 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { appNavItems } from "@/lib/nav-items";
-import { authClient } from "../lib/auth-client";
 import EducatorLogo from "./educator-logo";
 import { SiteNavLinks, SiteNavLinksFallback } from "./site-nav";
 
 export default function SiteHeader() {
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { isLoaded, user } = useUser();
+  const { signOut } = useClerk();
   const [logoutError, setLogoutError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const displayName = session?.user.name || session?.user.email || "";
+  const userEmail = user?.primaryEmailAddress?.emailAddress ?? "";
+  const displayName = user?.fullName || user?.firstName || userEmail;
   const initial = displayName.charAt(0).toUpperCase();
 
   async function handleSignOut() {
     setLogoutError("");
     try {
-      const { error } = await authClient.signOut();
-      if (error) {
-        setLogoutError(
-          error.message ?? "Unable to sign out. Please try again.",
-        );
-        return;
-      }
-
+      await signOut();
       setMobileMenuOpen(false);
       router.push("/");
       router.refresh();
@@ -81,7 +76,7 @@ export default function SiteHeader() {
           </span>
         </div>
 
-        {/* {!isPending && session ? (
+        {isLoaded && user ? (
           <nav
             aria-label="Primary"
             className="hidden items-center gap-0.5 md:flex"
@@ -90,7 +85,7 @@ export default function SiteHeader() {
               <SiteNavLinks variant="desktop" />
             </Suspense>
           </nav>
-        ) : null} */}
+        ) : null}
 
         <div className="flex items-center gap-2">
           <Link
@@ -104,7 +99,7 @@ export default function SiteHeader() {
             <HeartIcon className="size-4" aria-hidden="true" />
             <span>Donate</span>
           </Link>
-          {!isPending && session ? (
+          {isLoaded && user ? (
             <>
               {logoutError ? (
                 <p
@@ -142,10 +137,10 @@ export default function SiteHeader() {
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-1.5">
                       <span className="truncate text-sm font-medium text-foreground">
-                        {session.user.name || "Your account"}
+                        {user.fullName || user.firstName || "Your account"}
                       </span>
                       <span className="truncate text-xs font-normal text-muted-foreground">
-                        {session.user.email}
+                        {userEmail}
                       </span>
                     </DropdownMenuLabel>
                   </DropdownMenuGroup>
@@ -223,10 +218,10 @@ export default function SiteHeader() {
                       </Avatar>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
-                          {session.user.name || "Your account"}
+                          {user.fullName || user.firstName || "Your account"}
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {session.user.email}
+                          {userEmail}
                         </p>
                       </div>
                     </div>
@@ -248,7 +243,7 @@ export default function SiteHeader() {
                 </SheetContent>
               </Sheet>
             </>
-          ) : !isPending ? (
+          ) : isLoaded ? (
             <>
               <Link
                 href="/signin"

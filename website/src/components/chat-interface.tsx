@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 import {
   useCallback,
   useMemo,
@@ -18,7 +19,6 @@ import {
   subscribeToMessages,
 } from "../lib/chat-message-storage";
 import type { ConversationMessage } from "../lib/chat-types";
-import { authClient } from "../lib/auth-client";
 import ChatComposer from "./chat-composer";
 import ChatThread from "./chat-thread";
 
@@ -34,7 +34,7 @@ export default function ChatInterface({
   showSaveMessageButton = false,
 }: ChatInterfaceProps) {
   const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { isLoaded, isSignedIn } = useAuth();
   const [message, setMessage] = useState("");
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [errorMessage, setErrorMessage] = useState("");
@@ -69,7 +69,7 @@ export default function ChatInterface({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const content = message.trim();
-    if (!session || !content || isSending) {
+    if (!isSignedIn || !content || isSending) {
       return;
     }
 
@@ -131,8 +131,8 @@ export default function ChatInterface({
       <ChatComposer
         errorMessage={errorMessage}
         isSending={isSending}
-        isSessionPending={isPending}
-        isSignedIn={Boolean(session)}
+        isSessionPending={!isLoaded}
+        isSignedIn={Boolean(isSignedIn)}
         message={message}
         onMessageChange={setMessage}
         onSubmit={handleSubmit}

@@ -4,7 +4,7 @@ import ChatInterface from "./chat-interface";
 import HomeActions from "./home-actions";
 import HomeLoading from "./home-loading";
 import LandingPage from "./landing-page";
-import { authClient } from "../lib/auth-client";
+import { useUser } from "@clerk/nextjs";
 
 function SignedInHome({ name }: { name: string }) {
   const firstName = name.trim().split(/\s+/)[0];
@@ -31,11 +31,15 @@ function SignedInHome({ name }: { name: string }) {
 }
 
 export default function HomeExperience() {
-  const { data: session, isPending } = authClient.useSession();
+  const { isLoaded, user } = useUser();
 
-  if (isPending) {
+  if (!isLoaded) {
     return <HomeLoading />;
   }
 
-  return session ? <SignedInHome name={session.user.name} /> : <LandingPage />;
+  return user ? (
+    <SignedInHome name={user.fullName || user.firstName || ""} />
+  ) : (
+    <LandingPage />
+  );
 }

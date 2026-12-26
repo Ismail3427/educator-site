@@ -18,7 +18,7 @@ export async function createStripeSession(
     return { error: "Choose a donation amount from $1 to $999,999.99." };
   }
 
-  const appUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
   let origin: string;
   try {
     const parsedAppUrl = new URL(appUrl);
@@ -26,11 +26,11 @@ export async function createStripeSession(
       parsedAppUrl.protocol !== "http:" &&
       parsedAppUrl.protocol !== "https:"
     ) {
-      return { error: "BETTER_AUTH_URL must use HTTP or HTTPS." };
+      return { error: "NEXT_PUBLIC_APP_URL must use HTTP or HTTPS." };
     }
     origin = parsedAppUrl.origin;
   } catch {
-    return { error: "BETTER_AUTH_URL is not a valid URL." };
+    return { error: "NEXT_PUBLIC_APP_URL is not a valid URL." };
   }
 
   try {
