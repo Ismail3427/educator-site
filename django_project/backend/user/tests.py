@@ -157,6 +157,29 @@ class ClerkWebhookTests(TestCase):
         self.assertEqual(self.post_signed_payload(event).status_code, 204)
         self.assertEqual(User.objects.filter(userId="clerk_user_123").count(), 1)
 
+    def test_user_updated_event_saves_the_new_primary_email(self):
+        User.objects.create(userId="clerk_user_123", email="old@example.com")
+
+        response = self.post_signed_payload(
+            {
+                "type": "user.updated",
+                "data": {
+                    "id": "clerk_user_123",
+                    "email_addresses": [
+                        {"id": "email_old", "email_address": "old@example.com"},
+                        {"id": "email_new", "email_address": "new@example.com"},
+                    ],
+                    "primary_email_address_id": "email_new",
+                },
+            }
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(
+            User.objects.get(userId="clerk_user_123").email,
+            "new@example.com",
+        )
+
     def test_verified_non_object_payload_is_rejected(self):
         for raw_payload in ("[]", "{"):
             with self.subTest(raw_payload=raw_payload):

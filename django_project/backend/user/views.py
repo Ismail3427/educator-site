@@ -61,7 +61,7 @@ def clerk_webhook(request):
     data = evt["data"]
     clerk_user_id = data.get("id")
 
-    if event_type == "user.created":
+    if event_type in ("user.created", "user.updated"):
         if not isinstance(clerk_user_id, str) or not clerk_user_id:
             return Response(
                 {"error": "Invalid webhook payload"},
