@@ -1,8 +1,13 @@
+import base64
+import json
+import os
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
-import jwt
 from django.test import TestCase
 from django.test import override_settings
+import jwt
+from svix.webhooks import Webhook
 from rest_framework.test import APIClient
 
 from .models import User
@@ -77,4 +82,97 @@ class CreateUserTests(TestCase):
         response = self.client.post("/user/create/")
 
         self.assertEqual(response.status_code, 403)
+        self.assertFalse(User.objects.exists())
+
+
+class ClerkWebhookTests(TestCase):
+    webhook_secret = "whsec_" + base64.b64encode(
+        b"test-webhook-secret-value"
+    ).decode()
+
+    def setUp(self):
+        self.client = APIClient()
+        self.webhook = Webhook(self.webhook_secret)
+        self.env_patcher = patch.dict(
+            os.environ, {"WEBHOOK_SECRET": self.webhook_secret}
+        )
+        self.env_patcher.start()
+        self.addCleanup(self.env_patcher.stop)
+
+    def post_signed_raw_payload(self, raw_payload):
+        message_id = "msg_test"
+        timestamp = datetime.now(timezone.utc).replace(microsecond=0)
+        signature = self.webhook.sign(message_id, timestamp, raw_payload)
+
+        return self.client.post(
+            "/user/webhook/",
+            data=raw_payload,
+            content_type="application/json",
+            HTTP_SVIX_ID=message_id,
+            HTTP_SVIX_TIMESTAMP=str(int(timestamp.timestamp())),
+            HTTP_SVIX_SIGNATURE=signature,
+        )
+
+    def post_signed_payload(self, payload):
+        raw_payload = json.dumps(payload, separators=(",", ":"))
+        return self.post_signed_raw_payload(raw_payload)
+
+    def test_verified_user_created_event_is_parsed_and_saved(self):
+        response = self.post_signed_payload(
+            {
+                "type": "user.created",
+                "data": {
+                    "id": "clerk_user_123",
+                    "email_addresses": [
+                        {
+                            "id": "email_123",
+                            "email_address": "student@example.com",
+                        }
+                    ],
+                    "primary_email_address_id": "email_123",
+                },
+            }
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertTrue(
+            User.objects.filter(
+                userId="clerk_user_123", email="student@example.com"
+            ).exists()
+        )
+
+    def test_replayed_user_created_event_is_idempotent(self):
+        event = {
+            "type": "user.created",
+            "data": {
+                "id": "clerk_user_123",
+                "email_addresses": [
+                    {"id": "email_123", "email_address": "student@example.com"}
+                ],
+                "primary_email_address_id": "email_123",
+            },
+        }
+
+        self.assertEqual(self.post_signed_payload(event).status_code, 204)
+        self.assertEqual(self.post_signed_payload(event).status_code, 204)
+        self.assertEqual(User.objects.filter(userId="clerk_user_123").count(), 1)
+
+    def test_verified_non_object_payload_is_rejected(self):
+        for raw_payload in ("[]", "{"):
+            with self.subTest(raw_payload=raw_payload):
+                response = self.post_signed_raw_payload(raw_payload)
+                self.assertEqual(response.status_code, 400)
+
+    def test_invalid_signature_is_rejected(self):
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        response = self.client.post(
+            "/user/webhook/",
+            data='{"type":"user.created","data":{"id":"clerk_user_123"}}',
+            content_type="application/json",
+            HTTP_SVIX_ID="msg_test",
+            HTTP_SVIX_TIMESTAMP=str(int(now.timestamp())),
+            HTTP_SVIX_SIGNATURE="v1,invalid",
+        )
+
+        self.assertEqual(response.status_code, 400)
         self.assertFalse(User.objects.exists())
