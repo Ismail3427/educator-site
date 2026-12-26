@@ -1,4 +1,5 @@
 import { SignJWT } from "jose";
+import { connection } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 
 export type DjangoResponse = {
@@ -23,6 +24,8 @@ export async function createUserJwt(
   extraClaims: Record<string, string> = {},
   includeEmail = false,
 ): Promise<{ token?: string; error?: string }> {
+  await connection();
+
   let userId: string | null;
   try {
     ({ userId } = await auth());

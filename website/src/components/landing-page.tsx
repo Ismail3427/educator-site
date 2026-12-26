@@ -8,9 +8,9 @@ import LandingSteps from "./landing-steps";
 import LandingStudyKit from "./landing-study-kit";
 import LandingSubjects from "./landing-subjects";
 
-export default function LandingPage() {
-  const year = new Date().getFullYear();
+const COPYRIGHT_YEAR = 2026;
 
+export default function LandingPage() {
   return (
     <main className="flex flex-1 flex-col">
       <LandingHero />
@@ -77,7 +77,7 @@ export default function LandingPage() {
             </span>
           </div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            © {year} Educator
+            © {COPYRIGHT_YEAR} Educator
           </p>
         </div>
       </footer>
