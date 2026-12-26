@@ -32,7 +32,7 @@ DEBUG = False if os.getenv("DEBUG") == "no" else True
 ALLOWED_HOSTS = [
     "localhost",
     "localhost:8000",
-    "educatorbackend.vercel.app",
+    "educatorbackend.up.railway.app",
     "127.0.0.1",
     ".ngrok-free.app",
 ]
