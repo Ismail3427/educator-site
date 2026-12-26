@@ -27,6 +27,21 @@ and `CLERK_SECRET_KEY` in the website environment. Set `NEXT_PUBLIC_APP_URL` to
 the deployed website URL for Stripe donation return links; it defaults to
 `http://localhost:3000`.
 
+For the production deployment at `educatorhackathon.vercel.app`, configure the
+Clerk production instance's Frontend API proxy URL as
+`https://educatorhackathon.vercel.app/__clerk/` in Clerk Dashboard → Domains.
+The Next.js proxy route is enabled for that host. The production build uses this
+proxy URL automatically; `NEXT_PUBLIC_CLERK_PROXY_URL` can override it when
+needed. In Vercel, set production-scope Clerk keys from the production instance
+(`pk_live_...` and `sk_live_...`), then redeploy. Do not add DNS records for
+`vercel.app`.
+
+Clerk's shared `accounts.dev` email infrastructure can deliver email-code
+sign-in, signup verification, and password-reset codes. Enable the corresponding
+email-code options in the Clerk instance's authentication settings. Custom
+email templates, email-link authentication, and app or organization invitations
+require a custom domain and its associated email configuration.
+
 After signup, the website syncs the Clerk user to Django through a server action.
 Set `NEXT_PUBLIC_API_URL` to the Django server's base URL (for example,
 `http://127.0.0.1:8000`). Configure the same `JWT_SECRET` (at least 32 bytes)

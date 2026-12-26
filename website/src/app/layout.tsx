@@ -35,9 +35,15 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const clerkProxyUrl =
+  process.env.NEXT_PUBLIC_CLERK_PROXY_URL ||
+  (process.env.VERCEL_ENV === "production"
+    ? "https://educatorhackathon.vercel.app/__clerk/"
+    : undefined);
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <ClerkProvider>
+    <ClerkProvider proxyUrl={clerkProxyUrl}>
       <html
         lang="en"
         className={`${instrumentSans.variable} ${fraunces.variable} ${geistMono.variable} bg-background`}
