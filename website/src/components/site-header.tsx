@@ -65,17 +65,6 @@ export default function SiteHeader() {
           </span>
         </div>
 
-        {isLoaded && user ? (
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-0.5 md:flex"
-          >
-            <Suspense fallback={<SiteNavLinksFallback variant="desktop" />}>
-              <SiteNavLinks variant="desktop" />
-            </Suspense>
-          </nav>
-        ) : null}
-
         <div className="flex items-center gap-2">
           <Link
             href="/donate"
