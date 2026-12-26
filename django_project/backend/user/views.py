@@ -49,7 +49,7 @@ class ClerkAuthentication(BaseAuthentication):
 
 
 @api_view(["POST"])
-@authentication_classes([])
+@authentication_classes([ClerkAuthentication])
 @permission_classes([AllowAny])
 def clerk_webhook(request):
     secret = os.environ.get("WEBHOOK_SECRET")
