@@ -176,3 +176,20 @@ class ClerkWebhookTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertFalse(User.objects.exists())
+
+    def test_webhook_secret_surrounding_whitespace_is_ignored(self):
+        event = {
+            "type": "user.created",
+            "data": {
+                "id": "clerk_user_123",
+                "email_addresses": [],
+                "primary_email_address_id": None,
+            },
+        }
+
+        with patch.dict(
+            os.environ, {"WEBHOOK_SECRET": f" {self.webhook_secret} "}
+        ):
+            response = self.post_signed_payload(event)
+
+        self.assertEqual(response.status_code, 204)

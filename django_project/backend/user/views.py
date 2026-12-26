@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 
 from rest_framework.decorators import (
@@ -13,12 +14,14 @@ from svix.webhooks import Webhook, WebhookVerificationError
 
 from .models import User
 
+logger = logging.getLogger(__name__)
+
 
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def clerk_webhook(request):
-    secret = os.environ.get("WEBHOOK_SECRET")
+    secret = os.environ.get("WEBHOOK_SECRET", "").strip()
     if not secret:
         return Response(
             {"error": "Webhook secret is not configured"},
@@ -30,7 +33,8 @@ def clerk_webhook(request):
 
     try:
         Webhook(secret).verify(payload, headers)
-    except WebhookVerificationError:
+    except WebhookVerificationError as error:
+        logger.warning("Clerk webhook signature verification failed: %s", error)
         return Response(
             {"error": "Invalid webhook signature"},
             status=status.HTTP_400_BAD_REQUEST,
