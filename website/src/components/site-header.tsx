@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { useClerk, useUser } from "@clerk/nextjs";
+import { UserButton, useClerk, useUser } from "@clerk/nextjs";
 import {
-  ChevronDownIcon,
   HeartIcon,
   LogOutIcon,
   MenuIcon,
@@ -14,15 +13,6 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -30,7 +20,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { appNavItems } from "@/lib/nav-items";
 import EducatorLogo from "./educator-logo";
 import { SiteNavLinks, SiteNavLinksFallback } from "./site-nav";
 
@@ -110,66 +99,16 @@ export default function SiteHeader() {
                 </p>
               ) : null}
 
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      className="h-9 gap-2 rounded-full px-1.5 sm:pr-2.5"
-                      aria-label="Account menu"
-                    />
-                  }
-                >
-                  <Avatar className="size-7">
-                    <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
-                      {initial || <UserIcon className="size-3.5" />}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="hidden max-w-36 truncate text-sm font-medium sm:inline">
-                    {displayName}
-                  </span>
-                  <ChevronDownIcon
-                    className="hidden size-3.5 text-muted-foreground sm:block"
-                    aria-hidden="true"
-                  />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-1.5">
-                      <span className="truncate text-sm font-medium text-foreground">
-                        {user.fullName || user.firstName || "Your account"}
-                      </span>
-                      <span className="truncate text-xs font-normal text-muted-foreground">
-                        {userEmail}
-                      </span>
-                    </DropdownMenuLabel>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    {appNavItems.map(({ href, label, icon: Icon }) => (
-                      <DropdownMenuItem
-                        key={href}
-                        render={<Link href={href} />}
-                        className="px-2 py-1.5"
-                      >
-                        <Icon aria-hidden="true" />
-                        {label}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem
-                      variant="destructive"
-                      className="px-2 py-1.5"
-                      onClick={handleSignOut}
-                    >
-                      <LogOutIcon aria-hidden="true" />
-                      Log out
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <UserButton
+                showName
+                userProfileMode="navigation"
+                userProfileUrl="/account"
+                appearance={{
+                  elements: {
+                    userButtonTrigger: "rounded-full",
+                  },
+                }}
+              />
 
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger

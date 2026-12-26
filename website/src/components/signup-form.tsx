@@ -8,7 +8,6 @@ export default function SignUpForm() {
       routing="path"
       path="/signup"
       signInUrl="/signin"
-      forceRedirectUrl="/signup/complete"
       appearance={{
         elements: {
           rootBox: "w-full",
