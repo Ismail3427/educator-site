@@ -22,4 +22,4 @@ USER django
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "exec gunicorn backend.wsgi:application --bind [::]:${PORT: -8000} --workers 3 --access-logfile - --error-logfile -"]
+CMD ["sh", "-c", "exec gunicorn backend.wsgi:application --bind [::]:${PORT:-8000} --workers 3 --access-logfile - --error-logfile -"]
