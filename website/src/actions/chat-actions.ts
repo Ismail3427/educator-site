@@ -5,6 +5,7 @@ import type { ActionResult } from "../lib/action-result";
 import type { FlashcardDeck } from "../lib/chat-types";
 import {
   isFlashcardDeck,
+  isConversationMessage,
   normalizeQuiz,
   normalizeStudyGuide,
 } from "../lib/django-response-guards";
@@ -64,6 +65,16 @@ export async function sendChatMessage(
       };
     }
 
+    if (
+      result.assistantMessage != null &&
+      !isConversationMessage(result.assistantMessage)
+    ) {
+      return {
+        ok: false,
+        error: "Django returned an invalid assistant message.",
+      };
+    }
+
     let deck: FlashcardDeck | null = null;
     if (result.deck != null) {
       if (!isFlashcardDeck(result.deck)) {
@@ -92,6 +103,9 @@ export async function sendChatMessage(
     return {
       ok: true,
       reply: result.reply,
+      ...(result.assistantMessage != null
+        ? { assistantMessage: result.assistantMessage }
+        : {}),
       ...(typeof result.imageUrl === "string"
         ? { imageUrl: result.imageUrl }
         : {}),

@@ -21,7 +21,11 @@ class Message(models.Model):
 
 class Deck(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
-    conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+    message = models.ForeignKey(
+        to=Message,
+        on_delete=models.CASCADE,
+        related_name="decks",
+    )
     topic = models.CharField()
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -38,7 +42,11 @@ class Quiz(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
     topic = models.CharField()
-    conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+    message = models.ForeignKey(
+        to=Message,
+        on_delete=models.CASCADE,
+        related_name="quizzes",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -61,5 +69,9 @@ class StudyGuide(models.Model):
     topic = models.CharField()
     description = models.CharField(default="", blank=True)
     user = models.ForeignKey(to=user_models.User, on_delete=models.CASCADE)
-    conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
+    message = models.ForeignKey(
+        to=Message,
+        on_delete=models.CASCADE,
+        related_name="study_guides",
+    )
     created_at = models.DateTimeField(auto_now_add=True)

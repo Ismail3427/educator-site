@@ -5,6 +5,7 @@ import json
 import tempfile
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import jwt
@@ -27,8 +28,10 @@ from .models import (
 )
 from .views import (
     AnswerSchema,
+    CreateFlashcards,
     CreateQuiz,
     CreateStudyGuide,
+    FlashcardSchema,
     QuestionSchema,
     save_quiz_to_db,
     save_study_guide_to_db,
@@ -63,6 +66,13 @@ class ConversationViewTests(TestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
         return f"Bearer {token}"
 
+    def create_assistant_message(self, conversation=None):
+        return Message.objects.create(
+            role="assistant",
+            content="Generated study material",
+            conversation=conversation or self.conversation,
+        )
+
     def test_save_quiz_creates_questions_before_linked_answers(self):
         quiz_data = CreateQuiz(
             topic="Basic science",
@@ -89,7 +99,8 @@ class ConversationViewTests(TestCase):
             ],
         )
 
-        result = save_quiz_to_db(self.user, self.conversation, quiz_data)
+        message = self.create_assistant_message()
+        result = save_quiz_to_db(self.user, message, quiz_data)
 
         quiz = Quiz.objects.get(pk=result["quiz_id"])
         questions = {
@@ -98,7 +109,7 @@ class ConversationViewTests(TestCase):
         json.dumps(result)
         self.assertEqual(len(result["questions"]), 2)
         self.assertEqual(quiz.user_id, self.user.id)
-        self.assertEqual(quiz.conversation_id, self.conversation.id)
+        self.assertEqual(quiz.message_id, message.id)
         self.assertCountEqual(
             Answer.objects.filter(question__quiz=quiz).values_list(
                 "question__question", "answer", "correct"
@@ -126,7 +137,7 @@ class ConversationViewTests(TestCase):
         )
 
         with self.assertRaisesRegex(ValueError, "undefined question"):
-            save_quiz_to_db(self.user, self.conversation, quiz_data)
+            save_quiz_to_db(self.user, self.create_assistant_message(), quiz_data)
 
         self.assertFalse(Quiz.objects.exists())
         self.assertFalse(Question.objects.exists())
@@ -139,11 +150,8 @@ class ConversationViewTests(TestCase):
             guide="# Cells\n\nCells are the basic units of life.",
         )
 
-        result = save_study_guide_to_db(
-            study_guide_data,
-            self.conversation,
-            self.user,
-        )
+        message = self.create_assistant_message()
+        result = save_study_guide_to_db(study_guide_data, message, self.user)
 
         self.assertEqual(
             result,
@@ -156,8 +164,8 @@ class ConversationViewTests(TestCase):
         )
         json.dumps(result)
         self.assertEqual(
-            StudyGuide.objects.get(id=result["id"]).conversation_id,
-            self.conversation.id,
+            StudyGuide.objects.get(id=result["id"]).message_id,
+            message.id,
         )
 
     def test_get_study_guides_requires_jwt_user_id(self):
@@ -170,7 +178,7 @@ class ConversationViewTests(TestCase):
     def test_get_study_guides_returns_only_the_jwt_users_guides(self):
         guide = StudyGuide.objects.create(
             user=self.user,
-            conversation=self.conversation,
+            message=self.create_assistant_message(),
             topic="Cell biology",
             description="A guide to cells.",
             guide="# Cells\n\nCells are the basic units of life.",
@@ -182,7 +190,7 @@ class ConversationViewTests(TestCase):
         other_conversation = Conversation.objects.create(user=other_user)
         StudyGuide.objects.create(
             user=other_user,
-            conversation=other_conversation,
+            message=self.create_assistant_message(other_conversation),
             topic="Private guide",
             description="Other user's guide.",
             guide="# Private",
@@ -221,6 +229,10 @@ class ConversationViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["reply"], "Here is an answer.")
+        self.assertEqual(
+            response.json()["assistantMessage"],
+            {"role": "assistant", "content": "Here is an answer."},
+        )
         conversation = Conversation.objects.get(
             id=response.json()["conversationId"]
         )
@@ -236,6 +248,57 @@ class ConversationViewTests(TestCase):
                 ("assistant", "Here is an answer."),
             ],
         )
+
+    @patch("model.views.client")
+    def test_create_conversation_returns_flashcards_on_assistant_message(
+        self,
+        mock_client,
+    ):
+        create_response = Mock(
+            output_text="",
+            output=[
+                SimpleNamespace(
+                    type="function_call",
+                    name="CreateFlashcards",
+                    parsed_arguments=CreateFlashcards(
+                        topic="Cell biology",
+                        cards=[
+                            FlashcardSchema(
+                                front="What is a cell?",
+                                back="The basic unit of life.",
+                            )
+                        ],
+                    ),
+                )
+            ],
+        )
+        name_response = Mock(output_text="", output=[])
+        mock_client.responses.parse.side_effect = [create_response, name_response]
+        self.set_token(self.user.userId)
+
+        response = self.client.post(
+            "/model/create/",
+            {"message": "Make cell biology flashcards"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        assistant_message_data = response.json()["assistantMessage"]
+        self.assertEqual(assistant_message_data["role"], "assistant")
+        self.assertEqual(
+            assistant_message_data["content"],
+            "I created 1 flashcards on Cell biology!",
+        )
+        self.assertEqual(
+            assistant_message_data["deck"]["topic"],
+            "Cell biology",
+        )
+        assistant_message = Message.objects.get(
+            role="assistant",
+            conversation_id=response.json()["conversationId"],
+        )
+        deck = Deck.objects.get(message=assistant_message)
+        self.assertEqual(assistant_message_data["deck"]["deck_id"], str(deck.id))
 
     def test_create_conversation_requires_jwt_user_id(self):
         self.client.credentials()
@@ -461,6 +524,34 @@ class ConversationViewTests(TestCase):
             content="First answer",
             conversation=self.conversation,
         )
+        deck = Deck.objects.create(
+            message=second_message,
+            topic="Cell biology",
+            user=self.user,
+        )
+        card = Flashcard.objects.create(
+            deck=deck,
+            front="What is a cell?",
+            back="The basic unit of life.",
+        )
+        quiz = Quiz.objects.create(
+            message=second_message,
+            user=self.user,
+            topic="Cell biology",
+        )
+        question = Question.objects.create(quiz=quiz, question="What is a cell?")
+        answer = Answer.objects.create(
+            question=question,
+            answer="The basic unit of life.",
+            correct=True,
+        )
+        guide = StudyGuide.objects.create(
+            message=second_message,
+            user=self.user,
+            topic="Cell biology",
+            description="Cell basics",
+            guide="# Cell biology",
+        )
         start = datetime.now(timezone.utc)
         Message.objects.filter(id=first_message.id).update(
             created_at=start - timedelta(seconds=1)
@@ -481,14 +572,51 @@ class ConversationViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        response_messages = response.json()["messages"]
         self.assertEqual(
-            response.json(),
+            response.json()["conversationId"],
+            str(self.conversation.id),
+        )
+        self.assertEqual(response_messages[0], {"role": "user", "content": "First question"})
+        self.assertEqual(
+            response_messages[1],
             {
-                "conversationId": str(self.conversation.id),
-                "messages": [
-                    {"role": "user", "content": "First question"},
-                    {"role": "assistant", "content": "First answer"},
-                ],
+                "role": "assistant",
+                "content": "First answer",
+                "deck": {
+                    "deck_id": str(deck.id),
+                    "topic": "Cell biology",
+                    "cards": [
+                        {
+                            "id": str(card.id),
+                            "front": "What is a cell?",
+                            "back": "The basic unit of life.",
+                        }
+                    ],
+                },
+                "quiz": {
+                    "id": str(quiz.id),
+                    "topic": "Cell biology",
+                    "questions": [
+                        {
+                            "id": str(question.id),
+                            "question": "What is a cell?",
+                            "answers": [
+                                {
+                                    "id": str(answer.id),
+                                    "answer": "The basic unit of life.",
+                                    "correct": True,
+                                }
+                            ],
+                        }
+                    ],
+                },
+                "guide": {
+                    "id": str(guide.id),
+                    "topic": "Cell biology",
+                    "description": "Cell basics",
+                    "guide": "# Cell biology",
+                },
             },
         )
 
@@ -514,7 +642,7 @@ class ConversationViewTests(TestCase):
         deck = Deck.objects.create(
             topic="Biology",
             user=self.user,
-            conversation=self.conversation,
+            message=self.create_assistant_message(),
         )
         first_card = Flashcard.objects.create(
             deck=deck,
@@ -534,7 +662,7 @@ class ConversationViewTests(TestCase):
         other_deck = Deck.objects.create(
             topic="Private deck",
             user=other_user,
-            conversation=other_conversation,
+            message=self.create_assistant_message(other_conversation),
         )
         Flashcard.objects.create(
             deck=other_deck,
@@ -583,7 +711,7 @@ class ConversationViewTests(TestCase):
     def test_get_mini_quizzes_returns_only_the_current_users_quizzes(self):
         quiz = Quiz.objects.create(
             user=self.user,
-            conversation=self.conversation,
+            message=self.create_assistant_message(),
             topic="Basic science",
         )
         question = Question.objects.create(
@@ -607,7 +735,7 @@ class ConversationViewTests(TestCase):
         other_conversation = Conversation.objects.create(user=other_user)
         other_quiz = Quiz.objects.create(
             user=other_user,
-            conversation=other_conversation,
+            message=self.create_assistant_message(other_conversation),
             topic="Private quiz",
         )
         Question.objects.create(quiz=other_quiz, question="Private question")

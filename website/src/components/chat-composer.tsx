@@ -257,14 +257,15 @@ export default function ChatComposer({
                 ) : null}
                 <Button
                   aria-label="Upload image"
-                  className="size-9 rounded-full"
+                  className="h-9 rounded-full border border-primary/30 bg-primary/10 px-3 font-medium text-primary shadow-sm hover:bg-primary/15"
                   disabled={isDisabled}
                   onClick={() => imageInputRef.current?.click()}
-                  size="icon"
+                  size="sm"
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                 >
-                  <ImagePlusIcon aria-hidden="true" />
+                  <ImagePlusIcon data-icon="inline-start" aria-hidden="true" />
+                  Add image
                 </Button>
               </>
             ) : null}

@@ -223,14 +223,14 @@ def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Res
 
 @transaction.atomic
 def save_study_guide_to_db(
-    study_data: CreateStudyGuide, conversation: Conversation, user: User
+    study_data: CreateStudyGuide, message: Message, user: User
 ) -> dict:
     study_guide = StudyGuide.objects.create(
         guide=study_data.guide,
         user=user,
         topic=study_data.topic,
         description=study_data.description,
-        conversation=conversation,
+        message=message,
     )
     return {
         "id": str(study_guide.id),
@@ -251,11 +251,9 @@ def save_new_name(
 
 @transaction.atomic
 def save_quiz_to_db(
-    user: User, conversation: Conversation, quiz_data: CreateQuiz
+    user: User, message: Message, quiz_data: CreateQuiz
 ) -> dict:
-    quiz = Quiz.objects.create(
-        user=user, conversation=conversation, topic=quiz_data.topic
-    )
+    quiz = Quiz.objects.create(user=user, message=message, topic=quiz_data.topic)
 
     questions = [
         Question(quiz=quiz, question=question.question)
@@ -304,11 +302,9 @@ def save_quiz_to_db(
 
 @transaction.atomic
 def save_flashcards_to_db(
-    user: User, conversation: Conversation, deck_data: CreateFlashcards
+    user: User, message: Message, deck_data: CreateFlashcards
 ) -> dict:
-    deck = Deck.objects.create(
-        topic=deck_data.topic, user=user, conversation=conversation
-    )
+    deck = Deck.objects.create(topic=deck_data.topic, user=user, message=message)
 
     cards = [
         Flashcard(deck=deck, front=card.front, back=card.back)
@@ -324,6 +320,60 @@ def save_flashcards_to_db(
             {"id": c.id, "front": c.front, "back": c.back} for c in created_cards
         ],
     }
+
+
+def _serialize_message(message: Message, request=None) -> dict[str, Any]:
+    serialized = {"role": message.role, "content": message.content}
+    if message.image and request is not None:
+        serialized["imageUrl"] = request.build_absolute_uri(message.image.url)
+
+    deck = next(iter(message.decks.all()), None)
+    if deck is not None:
+        serialized["deck"] = {
+            "deck_id": str(deck.id),
+            "topic": deck.topic,
+            "cards": [
+                {
+                    "id": str(card.id),
+                    "front": card.front,
+                    "back": card.back,
+                }
+                for card in deck.flashcard_set.all()
+            ],
+        }
+
+    quiz = next(iter(message.quizzes.all()), None)
+    if quiz is not None:
+        serialized["quiz"] = {
+            "id": str(quiz.id),
+            "topic": quiz.topic,
+            "questions": [
+                {
+                    "id": str(question.id),
+                    "question": question.question,
+                    "answers": [
+                        {
+                            "id": str(answer.id),
+                            "answer": answer.answer,
+                            "correct": answer.correct,
+                        }
+                        for answer in question.answer_set.all()
+                    ],
+                }
+                for question in quiz.question_set.all()
+            ],
+        }
+
+    study_guide = next(iter(message.study_guides.all()), None)
+    if study_guide is not None:
+        serialized["guide"] = {
+            "id": str(study_guide.id),
+            "topic": study_guide.topic,
+            "description": study_guide.description,
+            "guide": study_guide.guide,
+        }
+
+    return serialized
 
 
 @api_view(["POST"])
@@ -396,24 +446,28 @@ def start_conversation_with_model(request):
     saved_quiz = None
     new_name = None
     saved_guide = None
+    reply_text = response.output_text or ""
+    assistant_message = Message.objects.create(
+        role="assistant",
+        content=reply_text,
+        conversation=conversation,
+    )
 
     for item in response.output:
         if item.type == "function_call" and item.name == "CreateFlashcards":
             saved_deck = save_flashcards_to_db(
-                user, conversation, item.parsed_arguments
+                user, assistant_message, item.parsed_arguments
             )
         if item.type == "function_call" and item.name == "CreateQuiz":
-            saved_quiz = save_quiz_to_db(user, conversation, item.parsed_arguments)
+            saved_quiz = save_quiz_to_db(user, assistant_message, item.parsed_arguments)
         if item.type == "function_call" and item.name == "CreateStudyGuide":
             saved_guide = save_study_guide_to_db(
-                item.parsed_arguments, conversation, user
+                item.parsed_arguments, assistant_message, user
             )
 
     for item in new_name_response.output:
         if item.type == "function_call" and item.name == "CreateConversationName":
             save_new_name(item.parsed_arguments, conversation)
-
-    reply_text = response.output_text
 
     if not reply_text and saved_deck:
         reply_text = (
@@ -426,11 +480,8 @@ def start_conversation_with_model(request):
     if not reply_text and saved_guide:
         reply_text = f"I created a study guide on {saved_guide['topic']} for you!"
 
-    Message.objects.create(
-        role="assistant",
-        content=reply_text,
-        conversation=conversation,
-    )
+    assistant_message.content = reply_text
+    assistant_message.save(update_fields=["content"])
 
     return Response(
         {
@@ -439,6 +490,7 @@ def start_conversation_with_model(request):
             "quiz": saved_quiz,
             "guide": saved_guide,
             "conversationId": str(conversation.id),
+            "assistantMessage": _serialize_message(assistant_message, request),
         }
     )
 
@@ -521,7 +573,12 @@ def continue_conversation(request):
         + filtered_messages,
         tools=TOOLS,
     )
-    reply_text = response.output_text
+    reply_text = response.output_text or ""
+    assistant_message = Message.objects.create(
+        role="assistant",
+        content=reply_text,
+        conversation=conversation,
+    )
 
     saved_deck = None
     saved_quiz = None
@@ -530,13 +587,13 @@ def continue_conversation(request):
     for item in response.output:
         if item.type == "function_call" and item.name == "CreateFlashcards":
             saved_deck = save_flashcards_to_db(
-                user, conversation, item.parsed_arguments
+                user, assistant_message, item.parsed_arguments
             )
         if item.type == "function_call" and item.name == "CreateQuiz":
-            saved_quiz = save_quiz_to_db(user, conversation, item.parsed_arguments)
+            saved_quiz = save_quiz_to_db(user, assistant_message, item.parsed_arguments)
         if item.type == "function_call" and item.name == "CreateStudyGuide":
             saved_guide = save_study_guide_to_db(
-                item.parsed_arguments, conversation, user
+                item.parsed_arguments, assistant_message, user
             )
 
     if not reply_text and saved_deck:
@@ -550,11 +607,8 @@ def continue_conversation(request):
     if not reply_text and saved_guide:
         reply_text = f"I created a study guide on {saved_guide['topic']} for you!"
 
-    Message.objects.create(
-        role="assistant",
-        content=reply_text,
-        conversation=conversation,
-    )
+    assistant_message.content = reply_text
+    assistant_message.save(update_fields=["content"])
 
     return Response(
         {
@@ -567,6 +621,7 @@ def continue_conversation(request):
                 if user_message.image
                 else {}
             ),
+            "assistantMessage": _serialize_message(assistant_message, request),
         }
     )
 
@@ -635,22 +690,15 @@ def get_conversation_messages(request):
     messages = Message.objects.filter(
         conversation=conversation,
         role__in=["user", "assistant"],
-    ).order_by("created_at", "id")
+    ).order_by("created_at", "id").prefetch_related(
+        "decks__flashcard_set",
+        "quizzes__question_set__answer_set",
+        "study_guides",
+    )
     return Response(
         {
             "conversationId": str(conversation.id),
-            "messages": [
-                {
-                    "role": message.role,
-                    "content": message.content,
-                    **(
-                        {"imageUrl": request.build_absolute_uri(message.image.url)}
-                        if message.image
-                        else {}
-                    ),
-                }
-                for message in messages
-            ],
+            "messages": [_serialize_message(message, request) for message in messages],
         }
     )
 

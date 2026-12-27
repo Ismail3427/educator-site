@@ -8,6 +8,7 @@ export type DjangoResponse = {
   imageUrl?: string;
   reply?: string;
   conversationId?: string;
+  assistantMessage?: unknown;
   name?: string;
   deck?: unknown;
   decks?: unknown;

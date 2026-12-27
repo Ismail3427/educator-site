@@ -10,6 +10,7 @@ export type ActionResult = {
   ok: boolean;
   error?: string;
   reply?: string;
+  assistantMessage?: ConversationMessage;
   imageUrl?: string;
   conversationId?: string;
   name?: string;

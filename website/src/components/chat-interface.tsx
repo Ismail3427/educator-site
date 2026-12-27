@@ -94,6 +94,14 @@ export default function ChatInterface({
       }
 
       const assistantReply = result.reply;
+      const assistantMessage: ConversationMessage =
+        result.assistantMessage ?? {
+          role: "assistant",
+          content: assistantReply,
+          ...(result.deck ? { deck: result.deck } : {}),
+          ...(result.quiz ? { quiz: result.quiz } : {}),
+          ...(result.guide ? { guide: result.guide } : {}),
+        };
       const updatedMessages: ConversationMessage[] = [
         ...messages,
         {
@@ -101,13 +109,7 @@ export default function ChatInterface({
           content,
           ...(result.imageUrl ? { imageUrl: result.imageUrl } : {}),
         },
-        {
-          role: "assistant",
-          content: assistantReply,
-          ...(result.deck ? { deck: result.deck } : {}),
-          ...(result.quiz ? { quiz: result.quiz } : {}),
-          ...(result.guide ? { guide: result.guide } : {}),
-        },
+        assistantMessage,
       ];
 
       if (!conversationId && result.conversationId) {
