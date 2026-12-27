@@ -17,7 +17,6 @@ dependencies = [
     "psycopg2-binary>=2.9.13",
     "pyjwt>=2.15.1",
     "python-dotenv>=1.2.4",
-    "svix>=2.11.2",
     "whitenoise>=6.12.0",
 ]
 

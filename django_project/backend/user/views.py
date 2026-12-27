@@ -1,5 +1,5 @@
+import hmac
 import json
-import logging
 import os
 
 from rest_framework.decorators import (
@@ -10,36 +10,30 @@ from rest_framework.decorators import (
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
-from svix.webhooks import Webhook, WebhookVerificationError
 
 from .models import User
-
-logger = logging.getLogger(__name__)
 
 
 @api_view(["POST"])
 @authentication_classes([])
 @permission_classes([AllowAny])
-def clerk_webhook(request):
-    secret = os.environ.get("WEBHOOK_SECRET", "").strip()
-    if not secret:
+def receive_clerk_event(request):
+    secret = os.environ.get("DJANGO_WEBHOOK_FORWARD_SECRET", "").strip()
+    if len(secret) < 32:
         return Response(
-            {"error": "Webhook secret is not configured"},
+            {"error": "Webhook forwarding secret is not configured"},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
-    payload = request.body
-    headers = dict(request.headers)
-
-    try:
-        Webhook(secret).verify(payload, headers)
-    except WebhookVerificationError as error:
-        logger.warning("Clerk webhook signature verification failed: %s", error)
+    expected_authorization = f"Bearer {secret}".encode()
+    authorization = request.headers.get("Authorization", "").encode()
+    if not hmac.compare_digest(authorization, expected_authorization):
         return Response(
-            {"error": "Invalid webhook signature"},
-            status=status.HTTP_400_BAD_REQUEST,
+            {"error": "Unauthorized webhook forward"},
+            status=status.HTTP_401_UNAUTHORIZED,
         )
 
+    payload = request.body
     try:
         evt = json.loads(payload)
     except (json.JSONDecodeError, UnicodeDecodeError):

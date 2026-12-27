@@ -48,6 +48,16 @@ Set `NEXT_PUBLIC_API_URL` to the Django server's base URL (for example,
 in both the website and Django environments. The website signs a short-lived
 HS256 JWT containing the Clerk user ID and email; Django verifies it with PyJWT.
 
+### Clerk webhooks
+
+Configure Clerk to send webhooks to
+`https://<your-website-host>/api/webhooks/clerk` and subscribe to `user.created`,
+`user.updated`, and `user.deleted`. Set `CLERK_WEBHOOK_SIGNING_SECRET` in the
+website environment to the signing secret Clerk provides. Set the same random
+`DJANGO_WEBHOOK_FORWARD_SECRET` (at least 32 characters) in both the website and
+Django environments. Next.js verifies Clerk's signature, then forwards the
+verified event to Django, which applies the database update.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
