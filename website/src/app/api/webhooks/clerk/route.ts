@@ -2,8 +2,6 @@ import { verifyWebhook } from "@clerk/nextjs/webhooks";
 import type { WebhookEvent } from "@clerk/nextjs/webhooks";
 import type { NextRequest } from "next/server";
 
-export const runtime = "nodejs";
-
 export async function POST(request: NextRequest): Promise<Response> {
   const clerkSigningSecret = process.env.CLERK_WEBHOOK_SIGNING_SECRET?.trim();
   const forwardSecret = process.env.DJANGO_WEBHOOK_FORWARD_SECRET?.trim();
