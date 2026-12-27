@@ -216,7 +216,7 @@ if AWS_STORAGE_BUCKET_NAME:
         "custom_domain": os.getenv("AWS_S3_CUSTOM_DOMAIN") or None,
         "location": "media",
         "querystring_auth": True,
-        "file_overwrite": False,
+        "file_overwrite": True,
     }
 
 STORAGES = {
