@@ -14,7 +14,6 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
-from botocore.config import Config
 
 load_dotenv()
 
@@ -83,6 +82,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "corsheaders",
+    "django_railway_storage",
     "model",
     "user",
 ]
@@ -173,38 +173,43 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-AWS_STORAGE_BUCKET_NAME = (
-    os.getenv("AWS_S3_BUCKET_NAME")
-    or os.getenv("BUCKET")
-    or os.getenv("AWS_STORAGE_BUCKET_NAME")
+AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID") or os.getenv("ACCESS_KEY_ID")
+AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY") or os.getenv(
+    "SECRET_ACCESS_KEY"
 )
-default_storage = {
-    "BACKEND": (
-        "storages.backends.s3.S3Storage"
-        if AWS_STORAGE_BUCKET_NAME
-        else "django.core.files.storage.FileSystemStorage"
-    ),
-}
+AWS_STORAGE_BUCKET_NAME = (
+    os.getenv("AWS_STORAGE_BUCKET_NAME")
+    or os.getenv("AWS_S3_BUCKET_NAME")
+    or os.getenv("BUCKET")
+)
+AWS_S3_ENDPOINT_URL = (
+    os.getenv("AWS_S3_ENDPOINT_URL")
+    or os.getenv("AWS_ENDPOINT_URL")
+    or os.getenv("ENDPOINT")
+)
+AWS_S3_REGION_NAME = (
+    os.getenv("AWS_S3_REGION_NAME")
+    or os.getenv("AWS_DEFAULT_REGION")
+    or os.getenv("REGION")
+    or "us-east-1"
+)
+
+if AWS_STORAGE_BUCKET_NAME and not all(
+    [AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_S3_ENDPOINT_URL]
+):
+    raise ImproperlyConfigured(
+        "Railway bucket storage requires access key, secret key, and endpoint settings."
+    )
+
+DEFAULT_STORAGE_BACKEND = (
+    "django_railway_storage.backends.PrivateMediaStorage"
+    if AWS_STORAGE_BUCKET_NAME
+    else "django.core.files.storage.FileSystemStorage"
+)
 
 STORAGES = {
     "default": {
-        "BACKEND": "storages.backends.s3.S3Storage",
-        "OPTIONS": {
-            "access_key": os.environ.get("AWS_ACCESS_KEY_ID"),
-            "secret_key": os.environ.get("AWS_SECRET_ACCESS_KEY"),
-            "bucket_name": os.environ.get("AWS_STORAGE_BUCKET_NAME"),
-            "endpoint_url": os.environ.get("AWS_S3_ENDPOINT_URL"),
-            "region_name": "auto",
-            "file_overwrite": True,
-            "addressing_style": "virtual",
-            "client_config": Config(
-                signature_version="s3v4",
-                request_checksum_calculation="when_required",
-                response_checksum_validation="when_required",
-            ),
-            "querystring_auth": True,
-            "querystring_expire": 3600,
-        },
+        "BACKEND": DEFAULT_STORAGE_BACKEND,
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",

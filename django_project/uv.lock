@@ -269,7 +269,7 @@ dependencies = [
     { name = "clerk-backend-api" },
     { name = "django" },
     { name = "django-cors-headers" },
-    { name = "django-storages", extra = ["boto3"] },
+    { name = "django-railway-storage" },
     { name = "djangorestframework" },
     { name = "gunicorn" },
     { name = "openai" },
@@ -285,7 +285,7 @@ requires-dist = [
     { name = "clerk-backend-api", specifier = ">=7.3.0" },
     { name = "django", specifier = ">=6.1.4" },
     { name = "django-cors-headers", specifier = ">=4.9.0" },
-    { name = "django-storages", extras = ["boto3"], specifier = ">=1.14.6" },
+    { name = "django-railway-storage", specifier = ">=1.0.5" },
     { name = "djangorestframework", specifier = ">=3.18.3" },
     { name = "gunicorn", specifier = ">=27.0.1" },
     { name = "openai", specifier = ">=3.74.1" },
@@ -294,6 +294,21 @@ requires-dist = [
     { name = "pyjwt", specifier = ">=2.15.1" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "whitenoise", specifier = ">=6.12.0" },
+]
+
+[[package]]
+name = "django-railway-storage"
+version = "1.0.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "boto3" },
+    { name = "botocore" },
+    { name = "django" },
+    { name = "django-storages", extra = ["s3"] },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9a/5e/64f88b12ff32ae9520ae65d4f290b72957608a664cba13b6b5206236b4d0/django_railway_storage-1.0.5.tar.gz", hash = "sha256:96a1ac0104f75b65827219ac7ad68824053efbf23219d6e7f3ea86905a0c1b81", size = 7601, upload-time = "2026-08-14T08:34:59Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a5/92/05eb35092955566ac229d9c1940dfdc94310d4aa95b7d3f2dbd1d5bc8cb0/django_railway_storage-1.0.5-py3-none-any.whl", hash = "sha256:deee8165aa4ca3e3444c83f79b52d26db164c12493cad10adc72336d9eb36a44", size = 7500, upload-time = "2026-08-14T08:34:57.898Z" },
 ]
 
 [[package]]
@@ -309,7 +324,7 @@ wheels = [
 ]
 
 [package.optional-dependencies]
-boto3 = [
+s3 = [
     { name = "boto3" },
 ]
 

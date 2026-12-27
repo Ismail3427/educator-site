@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpIcon, ImagePlusIcon, XIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,75 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
+
+const MAX_SERVER_ACTION_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_COMPRESSED_IMAGE_SIDE = 2048;
+
+async function compressImageForServerAction(file: File): Promise<File> {
+  if (file.size <= MAX_SERVER_ACTION_IMAGE_BYTES) {
+    return file;
+  }
+
+  const bitmap = await createImageBitmap(file);
+  let width = bitmap.width;
+  let height = bitmap.height;
+  const scale = Math.min(
+    1,
+    MAX_COMPRESSED_IMAGE_SIDE / Math.max(width, height),
+  );
+  width = Math.max(1, Math.round(width * scale));
+  height = Math.max(1, Math.round(height * scale));
+
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) {
+    bitmap.close();
+    throw new Error("Your browser could not prepare this image.");
+  }
+
+  let quality = 0.9;
+  try {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      canvas.width = width;
+      canvas.height = height;
+      context.drawImage(bitmap, 0, 0, width, height);
+
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (compressedBlob) => {
+            if (compressedBlob) {
+              resolve(compressedBlob);
+            } else {
+              reject(new Error("Your browser could not compress this image."));
+            }
+          },
+          "image/jpeg",
+          quality,
+        );
+      });
+
+      if (blob.size <= MAX_SERVER_ACTION_IMAGE_BYTES) {
+        const filename = file.name.replace(/\.[^.]+$/, "") || "image";
+        return new File([blob], `${filename}.jpg`, {
+          type: "image/jpeg",
+          lastModified: file.lastModified,
+        });
+      }
+
+      if (quality > 0.5) {
+        quality = Math.max(0.5, quality - 0.1);
+      } else {
+        width = Math.max(1, Math.floor(width * 0.75));
+        height = Math.max(1, Math.floor(height * 0.75));
+        quality = 0.8;
+      }
+    }
+  } finally {
+    bitmap.close();
+  }
+
+  throw new Error("This image is too large to send. Choose a smaller image.");
+}
 
 type ChatComposerProps = {
   message: string;
@@ -39,6 +108,8 @@ export default function ChatComposer({
 }: ChatComposerProps) {
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const [isPreparingImage, setIsPreparingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState("");
 
   useEffect(() => {
     const textarea = messageInputRef.current;
@@ -72,7 +143,8 @@ export default function ChatComposer({
     event.currentTarget.form?.requestSubmit();
   }
 
-  const isDisabled = !isSignedIn || isSessionPending || isSending;
+  const isDisabled =
+    !isSignedIn || isSessionPending || isSending || isPreparingImage;
 
   return (
     <form
@@ -106,6 +178,8 @@ export default function ChatComposer({
           <span className="pl-1 text-xs text-muted-foreground">
             {isSessionPending ? (
               "Checking your sign-in…"
+            ) : isPreparingImage ? (
+              <span role="status">Preparing image for upload…</span>
             ) : isSignedIn ? (
               <>
                 <span className="hidden sm:inline">
@@ -133,9 +207,29 @@ export default function ChatComposer({
                   aria-label="Choose an image to upload"
                   className="sr-only"
                   disabled={isDisabled}
-                  onChange={(event) =>
-                    onImageChange(event.currentTarget.files?.[0] ?? null)
-                  }
+                  onChange={(event) => {
+                    const input = event.currentTarget;
+                    const file = input.files?.[0];
+                    if (!file) {
+                      return;
+                    }
+
+                    onImageChange(null);
+                    setImageUploadError("");
+                    setIsPreparingImage(true);
+                    void compressImageForServerAction(file)
+                      .then(onImageChange)
+                      .catch((error: unknown) => {
+                        onImageChange(null);
+                        input.value = "";
+                        setImageUploadError(
+                          error instanceof Error
+                            ? error.message
+                            : "Unable to prepare this image.",
+                        );
+                      })
+                      .finally(() => setIsPreparingImage(false));
+                  }}
                   ref={imageInputRef}
                   type="file"
                 />
@@ -148,6 +242,7 @@ export default function ChatComposer({
                       disabled={isDisabled}
                       onClick={() => {
                         onImageChange(null);
+                        setImageUploadError("");
                         if (imageInputRef.current) {
                           imageInputRef.current.value = "";
                         }
@@ -189,12 +284,12 @@ export default function ChatComposer({
           </div>
         </InputGroupAddon>
       </InputGroup>
-      {errorMessage ? (
+      {errorMessage || imageUploadError ? (
         <p
           className="px-2.5 pb-1 pt-2 text-xs leading-relaxed text-destructive"
           role="alert"
         >
-          {errorMessage}
+          {[errorMessage, imageUploadError].filter(Boolean).join(" ")}
         </p>
       ) : null}
     </form>
