@@ -36,7 +36,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1,educatorbackend.up.railway.app",
+        "localhost,127.0.0.1,educatorbackend.up.railway.app,*.railway.internal",
     ).split(",")
     if host.strip()
 ]
@@ -44,7 +44,7 @@ ALLOWED_HOSTS = [
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "https://educatorhackathon.vercel.app",
+    "https://educatorhackathon.up.railway.app"
 ]
 
 
