@@ -1,4 +1,5 @@
 import { BookmarkIcon } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ConversationMessage } from "../lib/chat-types";
@@ -18,9 +19,23 @@ export default function ChatMessageView({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed text-primary-foreground">
-          {message.content}
-        </p>
+        <div className="flex max-w-[85%] flex-col items-end gap-2">
+          {message.imageUrl ? (
+            <Image
+              alt="Image attached to your message"
+              className="max-h-72 w-auto max-w-full rounded-xl object-contain"
+              height={288}
+              src={message.imageUrl}
+              unoptimized
+              width={384}
+            />
+          ) : null}
+          {message.content ? (
+            <p className="whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-[15px] leading-relaxed text-primary-foreground">
+              {message.content}
+            </p>
+          ) : null}
+        </div>
       </div>
     );
   }

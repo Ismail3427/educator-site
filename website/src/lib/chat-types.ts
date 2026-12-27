@@ -44,6 +44,7 @@ export type ConversationSummary = {
 export type ConversationMessage = {
   role: "user" | "assistant";
   content: string;
+  imageUrl?: string;
   deck?: FlashcardDeck;
   quiz?: Quiz;
   guide?: StudyGuide;

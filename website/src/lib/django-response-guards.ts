@@ -160,6 +160,7 @@ export function isConversationMessage(
     (value.role === "user" || value.role === "assistant") &&
     "content" in value &&
     typeof value.content === "string" &&
+    (!("imageUrl" in value) || typeof value.imageUrl === "string") &&
     (!("deck" in value) || isFlashcardDeck(value.deck)) &&
     (!("quiz" in value) ||
       value.quiz == null ||

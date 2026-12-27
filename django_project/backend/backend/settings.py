@@ -169,9 +169,58 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+AWS_STORAGE_BUCKET_NAME = (
+    os.getenv("AWS_S3_BUCKET_NAME")
+    or os.getenv("BUCKET")
+    or os.getenv("AWS_STORAGE_BUCKET_NAME")
+)
+default_storage = {
+    "BACKEND": (
+        "storages.backends.s3.S3Storage"
+        if AWS_STORAGE_BUCKET_NAME
+        else "django.core.files.storage.FileSystemStorage"
+    ),
+}
+if AWS_STORAGE_BUCKET_NAME:
+    default_storage["OPTIONS"] = {
+        "bucket_name": AWS_STORAGE_BUCKET_NAME,
+        "region_name": (
+            os.getenv("AWS_DEFAULT_REGION")
+            or os.getenv("REGION")
+            or os.getenv("AWS_S3_REGION_NAME")
+        ),
+        "endpoint_url": (
+            os.getenv("AWS_ENDPOINT_URL")
+            or os.getenv("ENDPOINT")
+            or os.getenv("AWS_S3_ENDPOINT_URL")
+            or None
+        ),
+        "access_key": (
+            os.getenv("AWS_ACCESS_KEY_ID")
+            or os.getenv("ACCESS_KEY_ID")
+            or os.getenv("AWS_S3_ACCESS_KEY_ID")
+        ),
+        "secret_key": (
+            os.getenv("AWS_SECRET_ACCESS_KEY")
+            or os.getenv("SECRET_ACCESS_KEY")
+            or os.getenv("AWS_S3_SECRET_ACCESS_KEY")
+        ),
+        "addressing_style": (
+            os.getenv("AWS_S3_URL_STYLE")
+            or os.getenv("AWS_S3_ADDRESSING_STYLE")
+            or None
+        ),
+        "custom_domain": os.getenv("AWS_S3_CUSTOM_DOMAIN") or None,
+        "location": "media",
+        "querystring_auth": True,
+        "file_overwrite": False,
+    }
 
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": default_storage,
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },

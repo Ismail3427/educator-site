@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpIcon, ImagePlusIcon, XIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
-import { ArrowUpIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -18,7 +18,10 @@ type ChatComposerProps = {
   isSignedIn: boolean;
   isSessionPending: boolean;
   isSending: boolean;
+  allowImageUpload: boolean;
+  imageFile: File | null;
   onMessageChange: (value: string) => void;
+  onImageChange: (file: File | null) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
@@ -28,10 +31,14 @@ export default function ChatComposer({
   isSignedIn,
   isSessionPending,
   isSending,
+  allowImageUpload,
+  imageFile,
   onMessageChange,
+  onImageChange,
   onSubmit,
 }: ChatComposerProps) {
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const textarea = messageInputRef.current;
@@ -42,6 +49,12 @@ export default function ChatComposer({
     textarea.style.height = "auto";
     textarea.style.height = `${Math.min(textarea.scrollHeight, 176)}px`;
   }, [message]);
+
+  useEffect(() => {
+    if (!imageFile && imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+  }, [imageFile]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.shiftKey) {
@@ -112,19 +125,68 @@ export default function ChatComposer({
               </>
             )}
           </span>
-          <Button
-            aria-label="Send message"
-            className="size-9 rounded-full"
-            disabled={isDisabled || !message.trim()}
-            size="icon"
-            type="submit"
-          >
-            {isSending ? (
-              <Spinner className="size-4" />
-            ) : (
-              <ArrowUpIcon aria-hidden="true" />
-            )}
-          </Button>
+          <div className="flex items-center gap-2">
+            {allowImageUpload ? (
+              <>
+                <input
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Choose an image to upload"
+                  className="sr-only"
+                  disabled={isDisabled}
+                  onChange={(event) =>
+                    onImageChange(event.currentTarget.files?.[0] ?? null)
+                  }
+                  ref={imageInputRef}
+                  type="file"
+                />
+                {imageFile ? (
+                  <span className="flex max-w-36 items-center gap-1 text-xs text-muted-foreground">
+                    <span className="truncate">{imageFile.name}</span>
+                    <Button
+                      aria-label="Remove attached image"
+                      className="size-7 shrink-0 rounded-full"
+                      disabled={isDisabled}
+                      onClick={() => {
+                        onImageChange(null);
+                        if (imageInputRef.current) {
+                          imageInputRef.current.value = "";
+                        }
+                      }}
+                      size="icon"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <XIcon aria-hidden="true" />
+                    </Button>
+                  </span>
+                ) : null}
+                <Button
+                  aria-label="Upload image"
+                  className="size-9 rounded-full"
+                  disabled={isDisabled}
+                  onClick={() => imageInputRef.current?.click()}
+                  size="icon"
+                  type="button"
+                  variant="outline"
+                >
+                  <ImagePlusIcon aria-hidden="true" />
+                </Button>
+              </>
+            ) : null}
+            <Button
+              aria-label="Send message"
+              className="size-9 rounded-full"
+              disabled={isDisabled || !message.trim()}
+              size="icon"
+              type="submit"
+            >
+              {isSending ? (
+                <Spinner className="size-4" />
+              ) : (
+                <ArrowUpIcon aria-hidden="true" />
+              )}
+            </Button>
+          </div>
         </InputGroupAddon>
       </InputGroup>
       {errorMessage ? (

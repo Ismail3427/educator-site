@@ -36,6 +36,7 @@ export default function ChatInterface({
   const router = useRouter();
   const { isLoaded, isSignedIn } = useAuth();
   const [message, setMessage] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [conversationId, setConversationId] = useState(initialConversationId);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -79,7 +80,12 @@ export default function ChatInterface({
     setIsSending(true);
 
     try {
-      const result = await sendChatMessage(content, conversationId);
+      const formData = new FormData();
+      formData.set("message", content);
+      if (imageFile) {
+        formData.set("image", imageFile);
+      }
+      const result = await sendChatMessage(formData, conversationId);
       if (!result.ok || !result.reply) {
         setMessage(content);
         setPendingMessage("");
@@ -90,7 +96,11 @@ export default function ChatInterface({
       const assistantReply = result.reply;
       const updatedMessages: ConversationMessage[] = [
         ...messages,
-        { role: "user", content },
+        {
+          role: "user",
+          content,
+          ...(result.imageUrl ? { imageUrl: result.imageUrl } : {}),
+        },
         {
           role: "assistant",
           content: assistantReply,
@@ -109,6 +119,7 @@ export default function ChatInterface({
         hasLocalUpdates.current = true;
         saveMessages(conversationId, updatedMessages);
       }
+      setImageFile(null);
       setPendingMessage("");
     } catch {
       setMessage(content);
@@ -131,10 +142,13 @@ export default function ChatInterface({
       <ChatComposer
         errorMessage={errorMessage}
         isSending={isSending}
+        allowImageUpload={Boolean(initialConversationId)}
+        imageFile={imageFile}
         isSessionPending={!isLoaded}
         isSignedIn={Boolean(isSignedIn)}
         message={message}
         onMessageChange={setMessage}
+        onImageChange={setImageFile}
         onSubmit={handleSubmit}
       />
     </section>

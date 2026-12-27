@@ -1,8 +1,13 @@
 from datetime import datetime, timedelta, timezone
+import base64
+import io
 import json
+import tempfile
 from unittest.mock import Mock, patch
 
 import jwt
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -270,6 +275,81 @@ class ConversationViewTests(TestCase):
                 .values_list("role", "content")
             ),
             [("user", "Continue this"), ("assistant", "Here is the follow-up.")],
+        )
+
+    @patch("model.views.client")
+    def test_continue_conversation_saves_and_sends_optimized_image(self, mock_client):
+        mock_response = Mock()
+        mock_response.output_text = "This diagram shows a cell."
+        mock_response.output = []
+        mock_client.responses.parse.return_value = mock_response
+        image_bytes = io.BytesIO()
+        Image.new("RGB", (1800, 1200), "blue").save(image_bytes, format="PNG")
+        self.set_token(self.user.userId, self.conversation.id)
+
+        with tempfile.TemporaryDirectory() as media_root, override_settings(
+            MEDIA_ROOT=media_root,
+        ):
+            response = self.client.post(
+                "/model/continue/",
+                {
+                    "content": "What is in this diagram?",
+                    "image": SimpleUploadedFile(
+                        "diagram.png",
+                        image_bytes.getvalue(),
+                        content_type="image/png",
+                    ),
+                },
+                format="multipart",
+            )
+
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(
+                response.json()["imageUrl"].startswith("http://testserver/media/")
+            )
+            user_message = Message.objects.get(
+                role="user",
+                conversation=self.conversation,
+            )
+            self.assertTrue(user_message.image.name.endswith("diagram.png"))
+            input_message = mock_client.responses.parse.call_args.kwargs["input"][1]
+            self.assertEqual(
+                input_message["content"][0]["text"],
+                "What is in this diagram?",
+            )
+            self.assertEqual(input_message["content"][1]["type"], "input_image")
+            optimized_image_data = input_message["content"][1]["image_url"].split(
+                ",", 1
+            )[1]
+            optimized_image = Image.open(
+                io.BytesIO(base64.b64decode(optimized_image_data))
+            )
+            self.assertEqual(optimized_image.format, "JPEG")
+            self.assertLessEqual(max(optimized_image.size), 1024)
+
+            history = self.client.post("/model/conversation/messages/")
+
+        self.assertEqual(history.status_code, 200)
+        self.assertIn("imageUrl", history.json()["messages"][0])
+
+    def test_continue_conversation_rejects_non_image_upload(self):
+        self.set_token(self.user.userId, self.conversation.id)
+        response = self.client.post(
+            "/model/continue/",
+            {
+                "content": "What is this?",
+                "image": SimpleUploadedFile(
+                    "not-an-image.txt",
+                    b"not an image",
+                    content_type="text/plain",
+                ),
+            },
+            format="multipart",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            Message.objects.filter(conversation=self.conversation).exists()
         )
 
     def test_continue_conversation_requires_both_jwt_ids(self):

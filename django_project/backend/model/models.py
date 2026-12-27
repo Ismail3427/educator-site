@@ -14,6 +14,7 @@ class Message(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     role = models.CharField()
     content = models.CharField()
+    image = models.ImageField(upload_to="message-images/", blank=True, null=True)
     conversation = models.ForeignKey(to=Conversation, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
 

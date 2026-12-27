@@ -1,10 +1,15 @@
+import base64
+import io
+import warnings
 from typing import Any
 
 import jwt
 import openai
 from openai import OpenAI
+from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from django.conf import settings
+from django.core.files.base import File
 from django.db import transaction
 from django.db.models import OuterRef, Subquery
 from rest_framework.response import Response
@@ -24,6 +29,9 @@ from .models import (
 from user.models import User
 
 client = OpenAI()
+MAX_IMAGE_SIZE = 10 * 1024 * 1024
+MAX_IMAGE_PIXELS = 40_000_000
+ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 
 class CreateConversationName(BaseModel):
@@ -106,6 +114,65 @@ class RenameConversationSerializer(serializers.Serializer):
 
 class ConversationHistorySerializer(serializers.Serializer):
     conversationId = serializers.UUIDField()
+
+
+def _image_data_url(image_file: File) -> str:
+    if image_file.size > MAX_IMAGE_SIZE:
+        raise ValueError("Image must be no larger than 10 MB.")
+
+    try:
+        image_file.seek(0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(image_file) as image:
+                if image.format not in ALLOWED_IMAGE_FORMATS:
+                    raise ValueError("Upload a JPEG, PNG, or WebP image.")
+                if image.width * image.height > MAX_IMAGE_PIXELS:
+                    raise ValueError("Image dimensions are too large.")
+                image.verify()
+
+        image_file.seek(0)
+        with Image.open(image_file) as image:
+            image = ImageOps.exif_transpose(image)
+            image.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+            if image.mode in {"RGBA", "LA"} or "transparency" in image.info:
+                rgba_image = image.convert("RGBA")
+                flattened = Image.new("RGB", rgba_image.size, "white")
+                flattened.paste(rgba_image, mask=rgba_image.getchannel("A"))
+                image = flattened
+            else:
+                image = image.convert("RGB")
+
+            output = io.BytesIO()
+            image.save(output, format="JPEG", quality=80, optimize=True)
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning,
+            UnidentifiedImageError, OSError) as error:
+        raise ValueError("Upload a valid JPEG, PNG, or WebP image.") from error
+    finally:
+        image_file.seek(0)
+
+    encoded_image = base64.b64encode(output.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded_image}"
+
+
+def _message_for_openai(
+    message: Message,
+    current_image_data_url: str | None = None,
+) -> dict[str, Any]:
+    if not message.image:
+        return {"role": message.role, "content": message.content}
+
+    if current_image_data_url is None:
+        with message.image.open("rb") as image_file:
+            current_image_data_url = _image_data_url(image_file)
+
+    return {
+        "role": message.role,
+        "content": [
+            {"type": "input_text", "text": message.content},
+            {"type": "input_image", "image_url": current_image_data_url},
+        ],
+    }
 
 
 def _get_jwt_claims(request, required_claims: list[str]) -> dict[str, Any] | Response:
@@ -388,6 +455,16 @@ def continue_conversation(request):
         }
     )
     serializer.is_valid(raise_exception=True)
+    uploaded_image = request.FILES.get("image")
+    image_data_url = None
+    if uploaded_image:
+        try:
+            image_data_url = _image_data_url(uploaded_image)
+        except ValueError as error:
+            return Response(
+                {"message": str(error)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
     try:
         user = User.objects.get(userId=serializer.validated_data["userId"])
@@ -406,16 +483,23 @@ def continue_conversation(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    Message.objects.create(
+    user_message = Message.objects.create(
         role="user",
         conversation=conversation,
         content=serializer.validated_data["content"],
+        image=uploaded_image,
     )
     messages = Message.objects.filter(conversation=conversation).order_by(
         "created_at", "id"
     )
 
-    filtered_messages = [{"role": msg.role, "content": msg.content} for msg in messages]
+    filtered_messages = [
+        _message_for_openai(
+            msg,
+            image_data_url if msg.id == user_message.id else None,
+        )
+        for msg in messages
+    ]
 
     response = client.responses.parse(
         model="gpt-6-luna",
@@ -474,6 +558,11 @@ def continue_conversation(request):
             "deck": saved_deck,
             "quiz": saved_quiz,
             "guide": saved_guide,
+            **(
+                {"imageUrl": request.build_absolute_uri(user_message.image.url)}
+                if user_message.image
+                else {}
+            ),
         }
     )
 
@@ -547,7 +636,15 @@ def get_conversation_messages(request):
         {
             "conversationId": str(conversation.id),
             "messages": [
-                {"role": message.role, "content": message.content}
+                {
+                    "role": message.role,
+                    "content": message.content,
+                    **(
+                        {"imageUrl": request.build_absolute_uri(message.image.url)}
+                        if message.image
+                        else {}
+                    ),
+                }
                 for message in messages
             ],
         }

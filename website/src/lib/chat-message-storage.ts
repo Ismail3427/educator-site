@@ -99,6 +99,7 @@ function isChatMessageList(value: unknown): value is ConversationMessage[] {
         (message.role === "user" || message.role === "assistant") &&
         "content" in message &&
         typeof message.content === "string" &&
+        (!("imageUrl" in message) || typeof message.imageUrl === "string") &&
         (!("deck" in message) || isFlashcardDeck(message.deck)) &&
         (!("quiz" in message) || isQuiz(message.quiz)) &&
         (!("guide" in message) || isStudyGuide(message.guide)),

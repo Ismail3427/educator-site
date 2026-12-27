@@ -5,6 +5,7 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 export type DjangoResponse = {
   message?: string;
   detail?: string;
+  imageUrl?: string;
   reply?: string;
   conversationId?: string;
   name?: string;
@@ -76,7 +77,7 @@ export async function createUserJwt(
 export async function postToDjango(
   path: string,
   token: string,
-  body?: Record<string, string>,
+  body?: Record<string, string> | FormData,
 ): Promise<DjangoResult> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
   if (!apiUrl) {
@@ -87,9 +88,13 @@ export async function postToDjango(
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
-      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(body && !(body instanceof FormData)
+        ? { "Content-Type": "application/json" }
+        : {}),
     },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    ...(body
+      ? { body: body instanceof FormData ? body : JSON.stringify(body) }
+      : {}),
     cache: "no-store",
   });
 
