@@ -128,7 +128,7 @@ DATABASES = {
         "USER": os.getenv("PGUSER"),
         "PASSWORD": os.getenv("PGPASSWORD"),
         "HOST": os.getenv("PGHOST"),
-        "PORT": 26259,
+        "PORT": 5432,
     }
 }
 
