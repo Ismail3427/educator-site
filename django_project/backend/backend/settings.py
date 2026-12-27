@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
+from botocore.config import Config
 
 load_dotenv()
 
@@ -184,43 +185,30 @@ default_storage = {
         else "django.core.files.storage.FileSystemStorage"
     ),
 }
-if AWS_STORAGE_BUCKET_NAME:
-    default_storage["OPTIONS"] = {
-        "bucket_name": AWS_STORAGE_BUCKET_NAME,
-        "region_name": (
-            os.getenv("AWS_DEFAULT_REGION")
-            or os.getenv("REGION")
-            or os.getenv("AWS_S3_REGION_NAME")
-        ),
-        "endpoint_url": (
-            os.getenv("AWS_ENDPOINT_URL")
-            or os.getenv("ENDPOINT")
-            or os.getenv("AWS_S3_ENDPOINT_URL")
-            or None
-        ),
-        "access_key": (
-            os.getenv("AWS_ACCESS_KEY_ID")
-            or os.getenv("ACCESS_KEY_ID")
-            or os.getenv("AWS_S3_ACCESS_KEY_ID")
-        ),
-        "secret_key": (
-            os.getenv("AWS_SECRET_ACCESS_KEY")
-            or os.getenv("SECRET_ACCESS_KEY")
-            or os.getenv("AWS_S3_SECRET_ACCESS_KEY")
-        ),
-        "addressing_style": (
-            os.getenv("AWS_S3_URL_STYLE")
-            or os.getenv("AWS_S3_ADDRESSING_STYLE")
-            or None
-        ),
-        "custom_domain": os.getenv("AWS_S3_CUSTOM_DOMAIN") or None,
-        "location": "media",
-        "querystring_auth": True,
-        "file_overwrite": True,
-    }
 
 STORAGES = {
-    "default": default_storage,
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": os.environ["AWS_ACCESS_KEY_ID"],
+            "secret_key": os.environ["AWS_SECRET_ACCESS_KEY"],
+            "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
+            "endpoint_url": os.environ[
+                "AWS_S3_ENDPOINT_URL"
+            ],
+            "region_name": "auto",
+            "file_overwrite": True,
+            "addressing_style": "virtual",
+            "client_config": Config(
+                signature_version="s3v4",
+                s3={"addressing_style": "virtual"},
+                request_checksum_calculation="when_required",
+                response_checksum_validation="when_required",
+            ),
+            "querystring_auth": True,
+            "querystring_expire": 3600,
+        },
+    },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
