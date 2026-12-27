@@ -1,6 +1,8 @@
 import base64
 import io
+import uuid
 import warnings
+from pathlib import Path
 from typing import Any
 
 import jwt
@@ -460,6 +462,8 @@ def continue_conversation(request):
     if uploaded_image:
         try:
             image_data_url = _image_data_url(uploaded_image)
+            extension = Path(uploaded_image.name).suffix.lower()
+            uploaded_image.name = f"{uuid.uuid4()}{extension}"
         except ValueError as error:
             return Response(
                 {"message": str(error)},

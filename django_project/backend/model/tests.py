@@ -3,6 +3,8 @@ import base64
 import io
 import json
 import tempfile
+import uuid
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import jwt
@@ -311,11 +313,18 @@ class ConversationViewTests(TestCase):
                 role="user",
                 conversation=self.conversation,
             )
-            self.assertTrue(user_message.image.name.endswith("diagram.png"))
+            saved_filename = Path(user_message.image.name).name
+            self.assertEqual(Path(saved_filename).suffix, ".png")
+            self.assertEqual(uuid.UUID(Path(saved_filename).stem).version, 4)
             input_message = mock_client.responses.parse.call_args.kwargs["input"][1]
+            self.assertEqual(input_message["role"], "user")
             self.assertEqual(
                 input_message["content"][0]["text"],
                 "What is in this diagram?",
+            )
+            self.assertEqual(
+                [part["type"] for part in input_message["content"]],
+                ["input_text", "input_image"],
             )
             self.assertEqual(input_message["content"][1]["type"], "input_image")
             optimized_image_data = input_message["content"][1]["image_url"].split(
