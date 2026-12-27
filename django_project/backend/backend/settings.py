@@ -190,16 +190,18 @@ STORAGES = {
     "default": {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
-            "access_key": os.getenv("AWS_ACCESS_KEY_ID"),
-            "secret_key": os.getenv("AWS_SECRET_ACCESS_KEY"),
-            "bucket_name": os.getenv("AWS_STORAGE_BUCKET_NAME"),
-            "endpoint_url": os.getenv("AWS_S3_ENDPOINT_URL"),
-            "region_name": "auto",
+            "access_key": os.environ.get("AWS_ACCESS_KEY_ID"),
+            "secret_key": os.environ.get("AWS_SECRET_ACCESS_KEY"),
+            "bucket_name": os.environ.get("AWS_STORAGE_BUCKET_NAME"),
+            "endpoint_url": os.environ.get(
+                "AWS_S3_ENDPOINT_URL", "https://storageapi.dev"
+            ),
+            "region_name": os.environ.get("AWS_S3_REGION_NAME", "auto"),
             "file_overwrite": True,
-            "addressing_style": "virtual",
+            "addressing_style": "path",
             "client_config": Config(
                 signature_version="s3v4",
-                s3={"addressing_style": "virtual"},
+                s3={"addressing_style": "path"},
                 request_checksum_calculation="when_required",
                 response_checksum_validation="when_required",
             ),
