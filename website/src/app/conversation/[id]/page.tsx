@@ -95,7 +95,7 @@ export default function ConversationPage({
             size: "sm",
             className: "rounded-full bg-card",
           })}
-          href="/"
+          href="/create"
         >
           <PlusIcon data-icon="inline-start" aria-hidden="true" />
           New chat
